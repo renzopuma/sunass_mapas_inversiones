@@ -1,0 +1,59 @@
+# Local secrets and OS artifacts
+.env
+.env.*
+!.env.example
+.DS_Store
+
+# Editor / AI agent local configs
+.agents/
+.claude/
+.codex/
+
+# Python, Rust, Node and test caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+node_modules/
+target/
+**/target/
+test-results/
+tests/screenshots_suite/
+
+# Databases, spreadsheets, heavy geospatial & census inputs
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
+*.xls
+*.xlsx
+*.csv
+*.dta
+*.7z
+*.parquet
+*.tif
+*.tiff
+
+# Track active runtime diagnostic CSVs used by the Rust API
+!data/olmoearth/diagnostico_extra/features_distrito.csv
+!data/olmoearth/diagnostico_extra/diagnostico_eje.csv
+
+# Generated / local-only datasets (see data/README.md)
+data/mapa_t2/
+data/local/
+media/
+scripts/fichas_llm/salida/
+backend/water_monitor/settings_local.py
+
+# Local root archives, presentations & screenshots
+/DISTRITO.geojson
+/olmoearth_colab_5_ejes.zip
+/voronoi_colab_assets_v*.zip
+/presentacion_proyecto_sunass*.pptx
+/presentacion_proyecto_sunass*.png
+Screenshot*.png

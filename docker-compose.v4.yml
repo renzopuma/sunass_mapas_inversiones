@@ -1,0 +1,44 @@
+services:
+  rust-api:
+    build:
+      context: .
+      dockerfile: rust/Dockerfile
+    image: water-monitor-rust:v4
+    container_name: ${COMPOSE_PROJECT_NAME:-water-monitor}-rust-v4
+    restart: unless-stopped
+    init: true
+    ports:
+      - "${RUST_V4_PORT:-8082}:8081"
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "8081"
+      DATABASE_URL: "postgres://${POSTGRES_USER:?Define POSTGRES_USER en .env}:${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}@${POSTGRES_HOST:-db}:${POSTGRES_PORT:-5432}/${POSTGRES_DB:?Define POSTGRES_DB en .env}"
+      DB_MAX_CONNECTIONS: "${RUST_DB_MAX_CONNECTIONS:-20}"
+      WATER_MONITOR_BASE_DIR: "/opt/app"
+      STATIC_DIR: "/opt/app/frontend"
+      HOME_TEMPLATE_PATH: "/opt/app/frontend/index.html"
+      MAPTILER_API_KEY: "${MAPTILER_API_KEY:-}"
+      LOG_FORMAT: "${RUST_LOG_FORMAT:-json}"
+    volumes:
+      - ./frontend:/opt/app/frontend:ro
+      - ./data:/opt/app/data:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl --fail --silent http://127.0.0.1:8081/api/health/"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    networks:
+      - backend
+      - edge
+
+networks:
+  backend:
+    external: true
+    name: ${COMPOSE_PROJECT_NAME:-water-monitor}_backend
+  edge:
+    name: ${COMPOSE_PROJECT_NAME:-water-monitor}_edge

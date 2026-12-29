@@ -1,0 +1,24 @@
+[package]
+name = "water-monitor-server"
+version = "4.1.0"
+edition = "2021"
+description = "v4 Rust HTTP API & web server for Water Monitor (SUNASS / MEF)"
+
+[dependencies]
+axum = { version = "0.8.9", features = ["query"] }
+rust_olmoearth = { path = "../olmoearth" }
+chrono = { version = "0.4.45", features = ["serde"] }
+csv = "1.4.0"
+dotenvy = "0.15.7"
+flate2 = { version = "1.1.10", default-features = false, features = ["rust_backend"] }
+http-body-util = "0.1.5"
+regex = "1.13.2"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+sqlx = { version = "0.8.6", default-features = false, features = ["runtime-tokio", "postgres", "chrono", "json"] }
+thiserror = "2.0.21"
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "net", "signal", "sync", "time", "fs"] }
+tracing = "0.1.44"
+
+[dev-dependencies]
+tower = { version = "0.5.3", features = ["util"] }

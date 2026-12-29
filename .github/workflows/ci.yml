@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  rust:
+    name: Rust workspace check & tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust -> target
+      - name: Run cargo test
+        run: cargo test --manifest-path rust/Cargo.toml
+
+  frontend-js:
+    name: Frontend JS syntax & unit contracts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check JS syntax
+        run: npm run check:js
+      - name: Run JS unit contract tests
+        run: npm run test:unit
+
+  python:
+    name: Python syntax & pure unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Syntax check
+        run: python -m compileall -q backend scripts
+      - name: Pure Python unit tests (territory + linking)
+        run: |
+          PYTHONPATH=backend python -m unittest backend/apps/core/test_territory.py -v
+          PYTHONPATH=backend python -m unittest discover -s backend/apps/core/linking/tests -p "test_*.py" -v
+      - name: Install pytest for script unit tests
+        run: pip install pytest==9.1.1
+      - name: Fichas LLM pure unit tests
+        run: pytest -c /dev/null scripts/fichas_llm -q
+
+  docker-compose:
+    name: Docker Compose config validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Compose files against .env.example
+        run: |
+          docker compose --env-file .env.example -f docker-compose.yml config --quiet
+          docker compose --env-file .env.example -f docker-compose.yml -f docker-compose.prod.yml config --quiet
+          docker compose --env-file .env.example -f docker-compose.v4.yml config --quiet

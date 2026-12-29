@@ -1,0 +1,132 @@
+    :root {
+      /* Official SUNASS Palette (60-30-10) */
+      --sunass-blue: #066EC8;
+      --sunass-blue-deep: #05509B;
+      --sunass-cyan: #23D2FA;
+      --sunass-green: #46A500;
+      --sunass-green-light: #73CD1E;
+      --sunass-lime: #C8E600;
+      --sunass-gray-mid: #C6CBCB;
+      --sunass-gray-light: #EBF0F0;
+
+      /* Neutral Surfaces & Ink (60%) */
+      --bg: #0F2942;
+      --card-bg: rgba(255, 255, 255, 0.98);
+      --card-border: var(--sunass-gray-mid);
+      --ink: #0F2942;
+      --ink-muted: #4A5D6E;
+
+      /* Brand & Semantic Roles (30% / 10%) */
+      --primary: var(--sunass-blue);
+      --primary-hover: var(--sunass-blue-deep);
+      --primary-subtle: rgba(6, 110, 200, 0.10);
+      --accent: var(--sunass-green);
+      --accent-subtle: rgba(115, 205, 30, 0.16);
+      --danger: #b42318;
+      --danger-subtle: #fef2f2;
+      --warning: #b45309;
+      --warning-subtle: rgba(200, 230, 0, 0.25);
+      --purple: var(--sunass-blue-deep);
+      --radius: 14px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 3px 0 rgb(15 41 66 / 0.08);
+      --shadow: 0 4px 10px -2px rgb(15 41 66 / 0.10), 0 2px 6px -2px rgb(15 41 66 / 0.06);
+      --shadow-lg: 0 16px 36px -6px rgb(15 41 66 / 0.18), 0 6px 12px -4px rgb(15 41 66 / 0.08);
+
+      /* Tokens semanticos (DESIGN-SYSTEM.md) */
+      --app-canvas: var(--sunass-gray-light);
+      --app-surface: #FFFFFF;
+      --app-border: var(--sunass-gray-mid);
+      --app-ink: #0F2942;
+      --app-muted: #4A5D6E;
+      --app-navy: var(--sunass-blue-deep);
+      --app-navy-soft: #085EB3;
+      --app-brand: var(--sunass-blue);
+      --app-brand-light: rgba(35, 210, 250, 0.16);
+      --app-focus: var(--sunass-blue-deep);
+      --app-warning: #8a4b08;
+      --app-radius: 14px;
+      --app-shadow: 0 8px 24px rgb(15 41 66 / 0.14);
+      --surface: var(--app-surface);
+      --border: var(--app-border);
+      --brand-primary: var(--sunass-blue-deep);
+      --ink-strong: var(--app-ink);
+
+      --c-ink-900: #0F2942;
+      --c-ink-700: #2C4359;
+      --c-ink-500: #4A5D6E;
+      --c-surface: #FFFFFF;
+      --c-surface-subtle: var(--sunass-gray-light);
+      --c-border: var(--sunass-gray-mid);
+      --c-brand-700: var(--sunass-blue-deep);
+      --c-brand-100: rgba(6, 110, 200, 0.12);
+      --c-success-700: #2E6F00;
+      --c-success-100: rgba(115, 205, 30, 0.20);
+      --c-warning-700: var(--sunass-blue-deep);
+      --c-warning-100: var(--sunass-lime);
+      --c-danger-700: #b42318;
+      --c-danger-100: #fdecec;
+      --c-info-700: var(--sunass-blue);
+      --c-missing: #4A5D6E;
+      --c-focus: var(--sunass-blue-deep);
+
+      /* Escala tipografica: piso de 12 px (type-micro) */
+      --type-display: 28px;
+      --type-h1: 24px;
+      --type-h2: 20px;
+      --type-h3: 16px;
+      --type-body: 16px;
+      --type-body-sm: 14px;
+      --type-label: 12px;
+      --type-micro: 12px;
+
+      /* Espaciado (4 px base) */
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 20px;
+      --space-6: 24px;
+      --space-8: 32px;
+
+      /* Radios y elevacion nuevos (los --radius/--radius-sm previos siguen vigentes) */
+      --radius-md: 8px;
+      --radius-lg: 16px;
+      --radius-pill: 999px;
+      --shadow-1: 0 1px 3px rgba(16, 35, 63, .14);
+      --shadow-2: 0 8px 24px rgba(16, 35, 63, .18);
+      --shadow-3: 0 18px 48px rgba(16, 35, 63, .24);
+
+      /* Movimiento y curvas de aceleración (emil-design-eng) */
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+      --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+      --motion-fast: 120ms;
+      --motion-base: 200ms;
+      --motion-slow: 320ms;
+
+      /* Paleta cohesiva de Jerarquía Territorial (SUNASS 60-30-10) */
+      --macro-norte: #066EC8;
+      --macro-norte-bg: rgba(6, 110, 200, 0.12);
+      --macro-centro: #05509B;
+      --macro-centro-bg: rgba(5, 80, 155, 0.12);
+      --macro-sur: #73CD1E;
+      --macro-sur-bg: rgba(115, 205, 30, 0.18);
+      --macro-oriente: #46A500;
+      --macro-oriente-bg: rgba(70, 165, 0, 0.14);
+      --macro-lima: #23D2FA;
+      --macro-lima-bg: rgba(35, 210, 250, 0.16);
+
+      --seed-pc: #05509B;
+      --seed-pc-bg: rgba(6, 110, 200, 0.12);
+      --seed-aux: #46A500;
+      --seed-aux-bg: rgba(200, 230, 0, 0.28);
+      --seed-aux-ink: #0F2942;
+      --captured-pt: #2C4359;
+
+      /* Altura de cabecera compacta (Fase 2 Remediación: barra única, ganancia de 44px) */
+      --header-h: 60px;
+
+      /* Tamanos de control tactil */
+      --touch-min: 44px;
+    }

@@ -1,0 +1,13 @@
+{
+  "name": "sunass-mapas-inversiones-qa",
+  "private": true,
+  "description": "Unit and Playwright E2E contract tests for the SUNASS Mapas de Inversiones frontend",
+  "scripts": {
+    "check:js": "node -e \"const fs=require('fs'),cp=require('child_process');function walk(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){const p=d+'/'+e.name;if(e.isDirectory())walk(p);else if(p.endsWith('.js'))cp.execFileSync(process.execPath,['--check',p],{stdio:'inherit'});}}walk('frontend/js');walk('tests');\"",
+    "test:unit": "node tests/unit/rainfall_t2_contract.js",
+    "test:e2e:smoke": "node tests/e2e/test_qa_19_v4_responsive.spec.js && node tests/e2e/test_qa_22_perf_y_nombres.spec.js"
+  },
+  "dependencies": {
+    "playwright": "^1.64.1"
+  }
+}

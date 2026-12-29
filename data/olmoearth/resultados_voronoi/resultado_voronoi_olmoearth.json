@@ -1,0 +1,1068 @@
+{
+  "distritos": 1893,
+  "departamentos": 26,
+  "k_ejes": 5,
+  "ejes": 130,
+  "sitios": 842,
+  "celdas": 842,
+  "coordenadas_duplicadas": 0,
+  "ejes_sin_sitio": [],
+  "fallbacks_eje": [],
+  "validacion": {
+    "grupos_eje_esperados": 130,
+    "grupos_eje_con_sitio": 130,
+    "grupos_eje_sin_sitio": 0,
+    "grupos_eje_con_fallback": 0,
+    "puntos_sin_distrito": 0,
+    "puntos_sin_celda": 0,
+    "celdas_sin_punto": 0,
+    "ids_celda_duplicados": 0,
+    "relacion_punto_celda_1_a_1": true,
+    "cobertura_ejes_completa": true,
+    "ejes_con_huecos": 0
+  },
+  "departamentos_corregidos": [],
+  "advertencias": [],
+  "voronoi": [
+    {
+      "departamento": "AMAZONAS",
+      "eje_olmo": 1,
+      "sitios": 2,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 2,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "AMAZONAS",
+      "eje_olmo": 2,
+      "sitios": 1,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 1,
+      "metodo": "celda_unica_eje"
+    },
+    {
+      "departamento": "AMAZONAS",
+      "eje_olmo": 3,
+      "sitios": 6,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 6,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "AMAZONAS",
+      "eje_olmo": 4,
+      "sitios": 2,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 2,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "AMAZONAS",
+      "eje_olmo": 5,
+      "sitios": 2,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 2,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "ANCASH",
+      "eje_olmo": 1,
+      "sitios": 1,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 1,
+      "metodo": "celda_unica_eje"
+    },
+    {
+      "departamento": "ANCASH",
+      "eje_olmo": 2,
+      "sitios": 3,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 3,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "ANCASH",
+      "eje_olmo": 3,
+      "sitios": 1,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 1,
+      "metodo": "celda_unica_eje"
+    },
+    {
+      "departamento": "ANCASH",
+      "eje_olmo": 4,
+      "sitios": 14,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 14,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "ANCASH",
+      "eje_olmo": 5,
+      "sitios": 13,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 13,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "APURIMAC",
+      "eje_olmo": 1,
+      "sitios": 1,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 1,
+      "metodo": "celda_unica_eje"
+    },
+    {
+      "departamento": "APURIMAC",
+      "eje_olmo": 2,
+      "sitios": 2,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 2,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "APURIMAC",
+      "eje_olmo": 3,
+      "sitios": 1,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 1,
+      "metodo": "celda_unica_eje"
+    },
+    {
+      "departamento": "APURIMAC",
+      "eje_olmo": 4,
+      "sitios": 8,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 8,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "APURIMAC",
+      "eje_olmo": 5,
+      "sitios": 4,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 4,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "AREQUIPA",
+      "eje_olmo": 1,
+      "sitios": 7,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 7,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "AREQUIPA",
+      "eje_olmo": 2,
+      "sitios": 28,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 28,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "AREQUIPA",
+      "eje_olmo": 3,
+      "sitios": 2,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 2,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "AREQUIPA",
+      "eje_olmo": 4,
+      "sitios": 10,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 10,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "AREQUIPA",
+      "eje_olmo": 5,
+      "sitios": 7,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 7,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "AYACUCHO",
+      "eje_olmo": 1,
+      "sitios": 1,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 1,
+      "metodo": "celda_unica_eje"
+    },
+    {
+      "departamento": "AYACUCHO",
+      "eje_olmo": 2,
+      "sitios": 2,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 2,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "AYACUCHO",
+      "eje_olmo": 3,
+      "sitios": 3,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 3,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "AYACUCHO",
+      "eje_olmo": 4,
+      "sitios": 13,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 13,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "AYACUCHO",
+      "eje_olmo": 5,
+      "sitios": 6,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 6,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "CAJAMARCA",
+      "eje_olmo": 1,
+      "sitios": 3,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 3,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "CAJAMARCA",
+      "eje_olmo": 2,
+      "sitios": 3,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 3,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "CAJAMARCA",
+      "eje_olmo": 3,
+      "sitios": 5,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 5,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "CAJAMARCA",
+      "eje_olmo": 4,
+      "sitios": 11,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 11,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "CAJAMARCA",
+      "eje_olmo": 5,
+      "sitios": 5,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 5,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "CUSCO",
+      "eje_olmo": 1,
+      "sitios": 19,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 19,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "CUSCO",
+      "eje_olmo": 2,
+      "sitios": 3,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 3,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "CUSCO",
+      "eje_olmo": 3,
+      "sitios": 8,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 8,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "CUSCO",
+      "eje_olmo": 4,
+      "sitios": 7,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 7,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "CUSCO",
+      "eje_olmo": 5,
+      "sitios": 5,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 5,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "HUANCAVELICA",
+      "eje_olmo": 1,
+      "sitios": 1,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 1,
+      "metodo": "celda_unica_eje"
+    },
+    {
+      "departamento": "HUANCAVELICA",
+      "eje_olmo": 2,
+      "sitios": 1,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 1,
+      "metodo": "celda_unica_eje"
+    },
+    {
+      "departamento": "HUANCAVELICA",
+      "eje_olmo": 3,
+      "sitios": 1,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 1,
+      "metodo": "celda_unica_eje"
+    },
+    {
+      "departamento": "HUANCAVELICA",
+      "eje_olmo": 4,
+      "sitios": 1,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 1,
+      "metodo": "celda_unica_eje"
+    },
+    {
+      "departamento": "HUANCAVELICA",
+      "eje_olmo": 5,
+      "sitios": 10,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 10,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "HUANUCO",
+      "eje_olmo": 1,
+      "sitios": 5,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 5,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "HUANUCO",
+      "eje_olmo": 2,
+      "sitios": 1,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 1,
+      "metodo": "celda_unica_eje"
+    },
+    {
+      "departamento": "HUANUCO",
+      "eje_olmo": 3,
+      "sitios": 2,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 2,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "HUANUCO",
+      "eje_olmo": 4,
+      "sitios": 8,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 8,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "HUANUCO",
+      "eje_olmo": 5,
+      "sitios": 13,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 13,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "ICA",
+      "eje_olmo": 1,
+      "sitios": 1,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 1,
+      "metodo": "celda_unica_eje"
+    },
+    {
+      "departamento": "ICA",
+      "eje_olmo": 2,
+      "sitios": 12,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 12,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "ICA",
+      "eje_olmo": 3,
+      "sitios": 23,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 23,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "ICA",
+      "eje_olmo": 4,
+      "sitios": 4,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 4,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "ICA",
+      "eje_olmo": 5,
+      "sitios": 6,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 6,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "JUNIN",
+      "eje_olmo": 1,
+      "sitios": 11,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 11,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "JUNIN",
+      "eje_olmo": 2,
+      "sitios": 16,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 16,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "JUNIN",
+      "eje_olmo": 3,
+      "sitios": 14,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 14,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "JUNIN",
+      "eje_olmo": 4,
+      "sitios": 11,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 11,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "JUNIN",
+      "eje_olmo": 5,
+      "sitios": 3,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 3,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "LA LIBERTAD",
+      "eje_olmo": 1,
+      "sitios": 3,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 3,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "LA LIBERTAD",
+      "eje_olmo": 2,
+      "sitios": 7,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 7,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "LA LIBERTAD",
+      "eje_olmo": 3,
+      "sitios": 26,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 26,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "LA LIBERTAD",
+      "eje_olmo": 4,
+      "sitios": 13,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 13,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "LA LIBERTAD",
+      "eje_olmo": 5,
+      "sitios": 11,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 11,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "LAMBAYEQUE",
+      "eje_olmo": 1,
+      "sitios": 2,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 2,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "LAMBAYEQUE",
+      "eje_olmo": 2,
+      "sitios": 10,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 10,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "LAMBAYEQUE",
+      "eje_olmo": 3,
+      "sitios": 13,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 13,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "LAMBAYEQUE",
+      "eje_olmo": 4,
+      "sitios": 6,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 6,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "LAMBAYEQUE",
+      "eje_olmo": 5,
+      "sitios": 13,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 13,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "LIMA METROPOLITANA - CALLAO",
+      "eje_olmo": 1,
+      "sitios": 4,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 4,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "LIMA METROPOLITANA - CALLAO",
+      "eje_olmo": 2,
+      "sitios": 14,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 14,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "LIMA METROPOLITANA - CALLAO",
+      "eje_olmo": 3,
+      "sitios": 5,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 5,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "LIMA METROPOLITANA - CALLAO",
+      "eje_olmo": 4,
+      "sitios": 3,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 3,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "LIMA METROPOLITANA - CALLAO",
+      "eje_olmo": 5,
+      "sitios": 23,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 23,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "LIMA REGION NORTE",
+      "eje_olmo": 1,
+      "sitios": 1,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 1,
+      "metodo": "celda_unica_eje"
+    },
+    {
+      "departamento": "LIMA REGION NORTE",
+      "eje_olmo": 2,
+      "sitios": 1,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 1,
+      "metodo": "celda_unica_eje"
+    },
+    {
+      "departamento": "LIMA REGION NORTE",
+      "eje_olmo": 3,
+      "sitios": 1,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 1,
+      "metodo": "celda_unica_eje"
+    },
+    {
+      "departamento": "LIMA REGION NORTE",
+      "eje_olmo": 4,
+      "sitios": 2,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 2,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "LIMA REGION NORTE",
+      "eje_olmo": 5,
+      "sitios": 24,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 24,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "LIMA REGION SUR",
+      "eje_olmo": 1,
+      "sitios": 2,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 2,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "LIMA REGION SUR",
+      "eje_olmo": 2,
+      "sitios": 1,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 1,
+      "metodo": "celda_unica_eje"
+    },
+    {
+      "departamento": "LIMA REGION SUR",
+      "eje_olmo": 3,
+      "sitios": 3,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 3,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "LIMA REGION SUR",
+      "eje_olmo": 4,
+      "sitios": 18,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 18,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "LIMA REGION SUR",
+      "eje_olmo": 5,
+      "sitios": 5,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 5,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "LORETO",
+      "eje_olmo": 1,
+      "sitios": 1,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 1,
+      "metodo": "celda_unica_eje"
+    },
+    {
+      "departamento": "LORETO",
+      "eje_olmo": 2,
+      "sitios": 1,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 1,
+      "metodo": "celda_unica_eje"
+    },
+    {
+      "departamento": "LORETO",
+      "eje_olmo": 3,
+      "sitios": 5,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 5,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "LORETO",
+      "eje_olmo": 4,
+      "sitios": 13,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 13,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "LORETO",
+      "eje_olmo": 5,
+      "sitios": 10,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 10,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "MADRE DE DIOS",
+      "eje_olmo": 1,
+      "sitios": 1,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 1,
+      "metodo": "celda_unica_eje"
+    },
+    {
+      "departamento": "MADRE DE DIOS",
+      "eje_olmo": 2,
+      "sitios": 1,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 1,
+      "metodo": "celda_unica_eje"
+    },
+    {
+      "departamento": "MADRE DE DIOS",
+      "eje_olmo": 3,
+      "sitios": 4,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 4,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "MADRE DE DIOS",
+      "eje_olmo": 4,
+      "sitios": 1,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 1,
+      "metodo": "celda_unica_eje"
+    },
+    {
+      "departamento": "MADRE DE DIOS",
+      "eje_olmo": 5,
+      "sitios": 1,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 1,
+      "metodo": "celda_unica_eje"
+    },
+    {
+      "departamento": "MOQUEGUA",
+      "eje_olmo": 1,
+      "sitios": 1,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 1,
+      "metodo": "celda_unica_eje"
+    },
+    {
+      "departamento": "MOQUEGUA",
+      "eje_olmo": 2,
+      "sitios": 1,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 1,
+      "metodo": "celda_unica_eje"
+    },
+    {
+      "departamento": "MOQUEGUA",
+      "eje_olmo": 3,
+      "sitios": 1,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 1,
+      "metodo": "celda_unica_eje"
+    },
+    {
+      "departamento": "MOQUEGUA",
+      "eje_olmo": 4,
+      "sitios": 1,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 1,
+      "metodo": "celda_unica_eje"
+    },
+    {
+      "departamento": "MOQUEGUA",
+      "eje_olmo": 5,
+      "sitios": 5,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 5,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "PASCO",
+      "eje_olmo": 1,
+      "sitios": 1,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 1,
+      "metodo": "celda_unica_eje"
+    },
+    {
+      "departamento": "PASCO",
+      "eje_olmo": 2,
+      "sitios": 2,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 2,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "PASCO",
+      "eje_olmo": 3,
+      "sitios": 1,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 1,
+      "metodo": "celda_unica_eje"
+    },
+    {
+      "departamento": "PASCO",
+      "eje_olmo": 4,
+      "sitios": 8,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 8,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "PASCO",
+      "eje_olmo": 5,
+      "sitios": 4,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 4,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "PIURA",
+      "eje_olmo": 1,
+      "sitios": 3,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 3,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "PIURA",
+      "eje_olmo": 2,
+      "sitios": 24,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 24,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "PIURA",
+      "eje_olmo": 3,
+      "sitios": 10,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 10,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "PIURA",
+      "eje_olmo": 4,
+      "sitios": 15,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 15,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "PIURA",
+      "eje_olmo": 5,
+      "sitios": 46,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 46,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "PUNO",
+      "eje_olmo": 1,
+      "sitios": 3,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 3,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "PUNO",
+      "eje_olmo": 2,
+      "sitios": 12,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 12,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "PUNO",
+      "eje_olmo": 3,
+      "sitios": 6,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 6,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "PUNO",
+      "eje_olmo": 4,
+      "sitios": 14,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 14,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "PUNO",
+      "eje_olmo": 5,
+      "sitios": 2,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 2,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "SAN MARTIN",
+      "eje_olmo": 1,
+      "sitios": 3,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 3,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "SAN MARTIN",
+      "eje_olmo": 2,
+      "sitios": 3,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 3,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "SAN MARTIN",
+      "eje_olmo": 3,
+      "sitios": 11,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 11,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "SAN MARTIN",
+      "eje_olmo": 4,
+      "sitios": 20,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 20,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "SAN MARTIN",
+      "eje_olmo": 5,
+      "sitios": 4,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 4,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "TACNA",
+      "eje_olmo": 1,
+      "sitios": 1,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 1,
+      "metodo": "celda_unica_eje"
+    },
+    {
+      "departamento": "TACNA",
+      "eje_olmo": 2,
+      "sitios": 1,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 1,
+      "metodo": "celda_unica_eje"
+    },
+    {
+      "departamento": "TACNA",
+      "eje_olmo": 3,
+      "sitios": 1,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 1,
+      "metodo": "celda_unica_eje"
+    },
+    {
+      "departamento": "TACNA",
+      "eje_olmo": 4,
+      "sitios": 1,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 1,
+      "metodo": "celda_unica_eje"
+    },
+    {
+      "departamento": "TACNA",
+      "eje_olmo": 5,
+      "sitios": 6,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 6,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "TUMBES",
+      "eje_olmo": 1,
+      "sitios": 2,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 2,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "TUMBES",
+      "eje_olmo": 2,
+      "sitios": 1,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 1,
+      "metodo": "celda_unica_eje"
+    },
+    {
+      "departamento": "TUMBES",
+      "eje_olmo": 3,
+      "sitios": 4,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 4,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "TUMBES",
+      "eje_olmo": 4,
+      "sitios": 3,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 3,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "TUMBES",
+      "eje_olmo": 5,
+      "sitios": 4,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 4,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "UCAYALI",
+      "eje_olmo": 1,
+      "sitios": 5,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 5,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "UCAYALI",
+      "eje_olmo": 2,
+      "sitios": 4,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 4,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "UCAYALI",
+      "eje_olmo": 3,
+      "sitios": 3,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 3,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    },
+    {
+      "departamento": "UCAYALI",
+      "eje_olmo": 4,
+      "sitios": 1,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 1,
+      "metodo": "celda_unica_eje"
+    },
+    {
+      "departamento": "UCAYALI",
+      "eje_olmo": 5,
+      "sitios": 2,
+      "ccpp_fallback_eje": 0,
+      "celdas_emitidas": 2,
+      "metodo": "voronoi_semiplanos_recortado_eje"
+    }
+  ]
+}

@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#05509B">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#05509B">
+  <meta name="maptiler-api-key" content="{{MAPTILER_API_KEY}}">
+  <title>Decisiones territoriales · SUNASS / MEF</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="/static/css/tokens.css?v=20261229-01">
+  <link rel="stylesheet" href="/static/css/olmoearth.css?v=20261229-01">
+</head>
+<body class="app-shell">
+  <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
+
+  <header class="app-header">
+    <div class="brand-lockup">
+      <span class="brand-mark" aria-hidden="true">↗</span>
+      <div>
+        <p class="brand-name">Decisiones territoriales</p>
+        <p class="brand-context">SUNASS · MEF</p>
+      </div>
+    </div>
+
+    <button type="button" class="drawer-toggle" id="btn-open-drawer" data-toggle-drawer aria-label="Abrir filtros de jerarquía">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>
+      <span>Filtros</span>
+    </button>
+
+    <div class="scope-controls" role="group" aria-label="Filtros de jerarquía territorial">
+      <div class="scope-control">
+        <label for="sel-macro">Macro</label>
+        <select id="sel-macro">
+          <option value="">Todas (4 Macros + Lima)</option>
+          <option value="NORTE">Macro Norte</option>
+          <option value="CENTRO">Macro Centro</option>
+          <option value="SUR">Macro Sur</option>
+          <option value="ORIENTE">Macro Oriente</option>
+          <option value="LIMA">Ámbito Lima – Callao (SEDAPAL)</option>
+        </select>
+      </div>
+      <span class="scope-sep" aria-hidden="true">›</span>
+      <div class="scope-control">
+        <label for="sel-dept">Región</label>
+        <select id="sel-dept" autocomplete="address-level1">
+          <option value="">Todas las regiones</option>
+        </select>
+      </div>
+      <button type="button" class="scope-reset-btn" id="btn-reset-scope" hidden title="Restablecer vista nacional">× Todo Perú</button>
+    </div>
+
+    <div class="header-actions utility-controls">
+      <label class="search-control" for="input-search">
+        <span aria-hidden="true">⌕</span>
+        <input id="input-search" type="search" autocomplete="off" autocorrect="off" enterkeyhint="search" placeholder="Buscar CCPP, distrito o unidad…" aria-describedby="search-help">
+      </label>
+      <span class="sr-only" id="search-help">La búsqueda se aplica a la vista territorial cargada.</span>
+      <button class="button button-primary" id="btn-export" type="button">Exportar vista</button>
+      <div class="mode-switch" role="group" aria-label="Modo de visualización">
+        <button type="button" id="btn-mode-map" class="mode-switch-btn is-active" aria-pressed="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon><line x1="8" y1="2" x2="8" y2="18"></line><line x1="16" y1="6" x2="16" y2="22"></line></svg>
+          <span>Mapa interactivo</span>
+        </button>
+        <button type="button" id="btn-executive" class="mode-switch-btn" aria-pressed="false">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
+          <span>Lectura ejecutiva</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <aside class="filter-drawer" id="filter-drawer" data-filter-drawer aria-label="Filtros territoriales" hidden>
+    <div class="filter-drawer-header">
+      <h3>Filtros de jerarquía</h3>
+      <button type="button" class="icon-button" id="btn-close-drawer" data-toggle-drawer aria-label="Cerrar filtros">×</button>
+    </div>
+    <div class="filter-drawer-body" id="filter-drawer-body">
+      <div class="drawer-group">
+        <label for="drawer-sel-macro">Macroregión</label>
+        <select id="drawer-sel-macro" class="drawer-select">
+          <option value="">Todas (4 Macros + Lima)</option>
+          <option value="NORTE">Macro Norte</option>
+          <option value="CENTRO">Macro Centro</option>
+          <option value="SUR">Macro Sur</option>
+          <option value="ORIENTE">Macro Oriente</option>
+          <option value="LIMA">Ámbito Lima – Callao (SEDAPAL)</option>
+        </select>
+      </div>
+      <div class="drawer-group">
+        <label for="drawer-sel-dept">Departamento</label>
+        <select id="drawer-sel-dept" class="drawer-select">
+          <option value="">Todos los departamentos</option>
+        </select>
+      </div>
+      <div class="drawer-group">
+        <label for="drawer-input-search">Búsqueda rápida</label>
+        <input id="drawer-input-search" type="search" class="drawer-input" placeholder="Buscar CCPP, distrito, CUI…">
+      </div>
+      <div class="drawer-group">
+        <label>Modo de visualización</label>
+        <div class="drawer-mode-switch">
+          <button type="button" id="drawer-btn-mode-map" class="drawer-mode-btn is-active">Mapa interactivo</button>
+          <button type="button" id="drawer-btn-executive" class="drawer-mode-btn">Lectura ejecutiva</button>
+        </div>
+      </div>
+      <div class="drawer-actions">
+        <button type="button" class="drawer-reset-btn" id="drawer-btn-reset-scope">× Restablecer vista nacional</button>
+      </div>
+    </div>
+  </aside>
+  <div class="filter-drawer-backdrop" id="filter-drawer-backdrop" hidden></div>
+
+  <main class="app-main" id="main-content">
+    <div class="global-status" id="global-status" role="status" aria-live="polite"></div>
+    <div class="rainfall-freshness" id="rainfall-freshness" role="status" hidden></div>
+
+    <section class="map-view" id="map-view" aria-labelledby="map-title">
+      <h1 class="sr-only" id="map-title">Mapa territorial</h1>
+      <div class="map-stage">
+        <div id="map" aria-label="Mapa de la vista territorial activa"></div>
+        <div class="map-loading" id="map-loading" hidden aria-hidden="true"><span></span><span>Cargando capa</span></div>
+        <div class="map-context-bar">
+          <button type="button" class="back-level-btn" id="btn-back-level" hidden aria-label="Subir un nivel jerárquico">↑ Subir nivel</button>
+          <div class="map-layer-pills" role="tablist" aria-label="Nivel de capa cartográfica">
+            <button type="button" role="tab" class="view-tab territory-tab map-layer-pill is-active" data-view="macros" aria-selected="true">Macroregiones</button>
+            <button type="button" role="tab" class="view-tab territory-tab map-layer-pill" data-view="region" aria-selected="false">Departamentos</button>
+            <button type="button" role="tab" class="view-tab territory-tab t2-view-tab map-layer-pill" data-view="t2-n1" aria-selected="false">Zonas (N1)</button>
+            <button type="button" role="tab" class="view-tab territory-tab t2-view-tab map-layer-pill" data-view="t2-n1_5" aria-selected="false">Subzonas (N1.5)</button>
+          </div>
+        </div>
+        <section class="map-legend" aria-labelledby="legend-title">
+          <h2 id="legend-title" class="sr-only">Simbología</h2>
+          <p class="legend-name" id="legend-name" hidden>Macros territoriales</p>
+          <div class="legend-swatches" id="legend-swatches" aria-label="Simbología de la capa"></div>
+          <section class="rainfall-controls" id="rainfall-controls" hidden aria-labelledby="rainfall-control-title">
+            <h3 id="rainfall-control-title">Lluvia observada y pronóstico</h3>
+            <label class="legend-overlay-toggle rainfall-toggle">
+              <input type="checkbox" id="chk-rainfall">
+              <span>Mostrar lluvia sobre los nodos</span>
+            </label>
+            <div class="rainfall-control-grid">
+              <label for="rainfall-mode">Serie temporal</label>
+              <select id="rainfall-mode" aria-describedby="rainfall-control-status">
+                <option value="observed" selected>Observado (histórico)</option>
+                <option value="forecast">Pronóstico (+1 a +15 días)</option>
+              </select>
+              <label for="rainfall-date" data-rainfall-observed-row>Fecha observada</label>
+              <span class="rainfall-date-row" data-rainfall-observed-row>
+                <input id="rainfall-date" type="date" aria-describedby="rainfall-control-status">
+                <button type="button" id="rainfall-latest" class="rainfall-latest">Última</button>
+              </span>
+              <label for="rainfall-window" data-rainfall-observed-row>Acumulado (termina en la fecha)</label>
+              <select id="rainfall-window" data-rainfall-observed-row aria-describedby="rainfall-control-status">
+                <option value="1">1 día</option>
+                <option value="7" selected>7 días</option>
+                <option value="15">15 días</option>
+                <option value="30">30 días</option>
+              </select>
+              <label for="rainfall-forecast-horizon" data-rainfall-forecast-row hidden>Horizonte pronóstico</label>
+              <select id="rainfall-forecast-horizon" data-rainfall-forecast-row hidden aria-describedby="rainfall-control-status">
+                <option value="1">+1 día</option>
+                <option value="3">+3 días</option>
+                <option value="7" selected>+7 días</option>
+                <option value="15">+15 días</option>
+              </select>
+              <label data-rainfall-forecast-row hidden>Emisión del modelo</label>
+              <span id="rainfall-forecast-meta" class="rainfall-forecast-meta" data-rainfall-forecast-row hidden>—</span>
+              <label for="rainfall-metric">Colorear por</label>
+              <select id="rainfall-metric" aria-describedby="rainfall-control-status">
+                <option value="classification" selected>Estado (lluvia intensa / sequía)</option>
+                <option value="anomaly_pct">Variación vs histórico (%)</option>
+                <option value="zscore">SPI empírico (Z)</option>
+                <option value="percentile">Percentil histórico</option>
+                <option value="anomaly">Diferencia vs histórico (mm)</option>
+                <option value="value_mm">Lluvia acumulada (mm)</option>
+              </select>
+            </div>
+            <p class="rainfall-control-status" id="rainfall-control-status" role="status" aria-live="polite">Visualización apagada; el mapa conserva el color territorial.</p>
+            <div class="rainfall-alerts" id="rainfall-alerts" hidden aria-live="polite"></div>
+          </section>
+          <p class="legend-note" id="legend-note"></p>
+          <p class="legend-source" id="legend-source"></p>
+        </section>
+      </div>
+
+      <aside class="detail-panel" id="detail-panel" aria-labelledby="panel-title">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow" id="panel-eyebrow">Ámbito nacional</p>
+            <h2 id="panel-title">Perú · Regiones Oficiales</h2>
+            <p class="panel-meta" id="panel-meta">Cargando resumen territorial…</p>
+          </div>
+          <button class="icon-button" id="btn-close-panel" type="button" aria-label="Cerrar detalle" hidden>×</button>
+        </div>
+        <div class="panel-content" id="panel-content">
+          <div class="empty-panel" id="panel-empty">
+            <span class="empty-icon" aria-hidden="true">⌖</span>
+            <h3>Explora la capa activa</h3>
+            <p>Elige una entidad para revisar sus atributos disponibles y la fuente del dato.</p>
+          </div>
+          <div id="search-results" hidden></div>
+          <div id="feature-detail" hidden></div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="executive-view" id="executive-view" aria-labelledby="executive-title" hidden>
+      <div class="executive-heading">
+        <div>
+          <p class="eyebrow">Lectura ejecutiva · <span id="executive-dept">Todas las regiones</span></p>
+          <h1 id="executive-title">Decisiones territoriales en una página</h1>
+          <p class="executive-lead">Resumen de presencia, organización territorial y siguientes revisiones, usando únicamente los atributos versionados.</p>
+        </div>
+        <button class="button button-secondary" id="btn-back-map" type="button">Volver al mapa</button>
+      </div>
+
+      <nav class="exec-nav-bar" id="exec-nav-bar" aria-label="Navegación territorial ejecutiva">
+        <button type="button" class="back-level-btn exec-back-level-btn" id="exec-btn-back-level" hidden aria-label="Subir un nivel jerárquico">↑ Subir nivel</button>
+        <ol class="exec-breadcrumb" id="exec-breadcrumb" aria-label="Ruta territorial"></ol>
+        <div class="exec-zone-selectors" id="exec-zone-selectors">
+          <div class="exec-zone-select-wrap" id="exec-n1-wrap" hidden>
+            <label for="exec-sel-n1">Zona N1</label>
+            <select id="exec-sel-n1" class="exec-zone-select">
+              <option value="">Todas las zonas N1</option>
+            </select>
+          </div>
+          <div class="exec-zone-select-wrap" id="exec-n15-wrap" hidden>
+            <label for="exec-sel-n15">Subzona N1.5</label>
+            <select id="exec-sel-n15" class="exec-zone-select">
+              <option value="">Todas las subzonas N1.5</option>
+            </select>
+          </div>
+          <div class="exec-zone-select-wrap" id="exec-n2-wrap" hidden>
+            <label for="exec-sel-n2">Subzona N2</label>
+            <select id="exec-sel-n2" class="exec-zone-select">
+              <option value="">Todas las subzonas N2</option>
+            </select>
+          </div>
+        </div>
+      </nav>
+
+      <div class="kpi-grid" id="executive-canonical-kpis" aria-label="Indicadores de la jerarquía territorial N1 y N1.5" aria-live="polite" hidden></div>
+
+      <div class="executive-tabs" role="tablist" aria-label="Lectura ejecutiva">
+        <button id="exec-tab-panorama" class="executive-tab is-active" type="button" role="tab" data-exec-tab="panorama" aria-selected="true" aria-controls="exec-panorama">1. Panorama territorial</button>
+        <button id="exec-tab-inversiones" class="executive-tab" type="button" role="tab" data-exec-tab="inversiones" aria-selected="false" aria-controls="exec-inversiones">2. Inversiones</button>
+        <button id="exec-tab-lluvias" class="executive-tab" type="button" role="tab" data-exec-tab="lluvias" aria-selected="false" aria-controls="exec-lluvias">3. Lluvias</button>
+        <button id="exec-tab-interrupciones" class="executive-tab" type="button" role="tab" data-exec-tab="interrupciones" aria-selected="false" aria-controls="exec-interrupciones">4. Interrupciones</button>
+      </div>
+      <div class="executive-panel" id="exec-panorama" role="tabpanel" tabindex="0" aria-labelledby="exec-tab-panorama">Cargando panorama territorial…</div>
+      <div class="executive-panel" id="exec-inversiones" role="tabpanel" tabindex="0" aria-labelledby="exec-tab-inversiones" hidden>Cargando inversiones…</div>
+      <div class="executive-panel" id="exec-lluvias" role="tabpanel" tabindex="0" aria-labelledby="exec-tab-lluvias" hidden>Cargando análisis de lluvias…</div>
+      <div class="executive-panel" id="exec-interrupciones" role="tabpanel" tabindex="0" aria-labelledby="exec-tab-interrupciones" hidden>Cargando matriz de gravedad de interrupciones…</div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span>Fuentes y limitaciones disponibles en la capa activa.</span>
+    <button class="footer-link" id="btn-methodology" type="button">Ver fuentes y calidad</button>
+  </footer>
+
+  <dialog class="methodology-dialog" id="methodology-dialog" closedby="any" aria-labelledby="methodology-title">
+    <div class="dialog-heading">
+      <div>
+        <p class="eyebrow">Transparencia y Metodología SUNASS</p>
+        <h2 id="methodology-title">Fuentes, Calidad y Contratos Territoriales</h2>
+      </div>
+      <button class="icon-button" id="btn-close-dialog" type="button" aria-label="Cerrar fuentes">×</button>
+    </div>
+    <div id="methodology-content">Cargando fuentes…</div>
+  </dialog>
+
+  <dialog class="methodology-dialog entity-360-dialog" id="entity-360-dialog" closedby="any" aria-labelledby="entity-360-title">
+    <div class="dialog-heading entity-360-heading">
+      <div>
+        <span class="entity-360-badge" id="entity-360-badge">FICHA 360°</span>
+        <h2 id="entity-360-title">Detalle de Entidad</h2>
+        <p class="entity-360-sub" id="entity-360-sub"></p>
+      </div>
+      <button class="icon-button" id="btn-close-entity-360" type="button" aria-label="Cerrar ficha">×</button>
+    </div>
+    <div id="entity-360-body" class="entity-360-body">Cargando información 360°…</div>
+  </dialog>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script>
+  <script src="/static/js/core/app-state.js?v=20261229-01" defer></script>
+  <script src="/static/js/core/app-router.js?v=20261229-01" defer></script>
+  <script src="/static/js/core/detail-panel.js?v=20261229-01" defer></script>
+  <script src="/static/js/services/api-client.js?v=20261229-01" defer></script>
+  <script src="/static/js/services/export-service.js?v=20261229-01" defer></script>
+  <script src="/static/js/map/layer-registry.js?v=20261229-01" defer></script>
+  <script src="/static/js/map/map-manager.js?v=20261229-01" defer></script>
+  <script src="/static/js/map/layers/layer-macros.js?v=20261229-01" defer></script>
+  <script src="/static/js/map/layers/layer-region.js?v=20261229-01" defer></script>
+  <script src="/static/js/map/layers/layer-t2.js?v=20261229-01" defer></script>
+  <script src="/static/js/map/layers/layer-rainfall.js?v=20261229-01" defer></script>
+  <script src="/static/js/rainfall-banner.js?v=20261229-01" defer></script>
+  <script src="/static/js/olmoearth.js?v=20261229-01" defer></script>
+  <script src="/static/js/main.js?v=20261229-01" defer></script>
+</body>
+</html>

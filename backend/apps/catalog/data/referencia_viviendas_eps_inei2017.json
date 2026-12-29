@@ -1,0 +1,250 @@
+{
+ "descripcion": "Viviendas INEI 2017 (centros poblados) en los distritos que tocan los sectores de cada EPS. Cota superior generosa; ver docs/qa/sql/referencia_viviendas_eps_inei2017.sql",
+ "eps": {
+  "EMAPA - HVCA S.A.": {
+   "hogares": 15741,
+   "n_distritos": 2,
+   "viviendas": 20377
+  },
+  "EMAPA HUARAL S.A.": {
+   "hogares": 27446,
+   "n_distritos": 1,
+   "viviendas": 30374
+  },
+  "EMAPA PASCO S.A.": {
+   "hogares": 18865,
+   "n_distritos": 4,
+   "viviendas": 27830
+  },
+  "EMAPA SAN MARTÍN S.A.": {
+   "hogares": 88357,
+   "n_distritos": 15,
+   "viviendas": 100087
+  },
+  "EMAPAB S.A.": {
+   "hogares": 9216,
+   "n_distritos": 2,
+   "viviendas": 11552
+  },
+  "EMAPACOP S.A.": {
+   "hogares": 83107,
+   "n_distritos": 3,
+   "viviendas": 95948
+  },
+  "EMAPAVIGS S.A.": {
+   "hogares": 57018,
+   "n_distritos": 3,
+   "viviendas": 73478
+  },
+  "EMAPISCO S.A.": {
+   "hogares": 32662,
+   "n_distritos": 4,
+   "viviendas": 39037
+  },
+  "EMSAPA YAULI LA OROYA S.R.L.": {
+   "hogares": 6512,
+   "n_distritos": 2,
+   "viviendas": 10111
+  },
+  "EMSAPUNO S.A.": {
+   "hogares": 47185,
+   "n_distritos": 2,
+   "viviendas": 59963
+  },
+  "EMUSAP S.A.": {
+   "hogares": 8437,
+   "n_distritos": 1,
+   "viviendas": 9664
+  },
+  "EPS AGUAS DE LIMA NORTE S.A.": {
+   "hogares": 190783,
+   "n_distritos": 8,
+   "viviendas": 230919
+  },
+  "EPS BARRANCA S.A.": {
+   "hogares": 28711,
+   "n_distritos": 3,
+   "viviendas": 34567
+  },
+  "EPS CHAVIN S.A.": {
+   "hogares": 46670,
+   "n_distritos": 5,
+   "viviendas": 55297
+  },
+  "EPS EMAPA CAÑETE S.A.": {
+   "hogares": 148499,
+   "n_distritos": 13,
+   "viviendas": 175331
+  },
+  "EPS EMAPAT S.A.": {
+   "hogares": 27917,
+   "n_distritos": 2,
+   "viviendas": 33443
+  },
+  "EPS EMAPICA S.A.": {
+   "hogares": 89554,
+   "n_distritos": 8,
+   "viviendas": 107488
+  },
+  "EPS EMAQ S.R.L.": {
+   "hogares": 6150,
+   "n_distritos": 1,
+   "viviendas": 10707
+  },
+  "EPS EMPSSAPAL S.A.": {
+   "hogares": 17503,
+   "n_distritos": 1,
+   "viviendas": 21017
+  },
+  "EPS EMSAP CHANKA S.A.": {
+   "hogares": 38497,
+   "n_distritos": 3,
+   "viviendas": 43835
+  },
+  "EPS EMSAPA CALCA S.A.": {
+   "hogares": 5997,
+   "n_distritos": 1,
+   "viviendas": 6859
+  },
+  "EPS EMUSAP ABANCAY S.A.C.": {
+   "hogares": 37722,
+   "n_distritos": 5,
+   "viviendas": 43503
+  },
+  "EPS GRAU S.A.": {
+   "hogares": 332395,
+   "n_distritos": 28,
+   "viviendas": 368692
+  },
+  "EPS ILO S.A.": {
+   "hogares": 23985,
+   "n_distritos": 3,
+   "viviendas": 30150
+  },
+  "EPS MARAÑON S.A.": {
+   "hogares": 40638,
+   "n_distritos": 3,
+   "viviendas": 44321
+  },
+  "EPS MOQUEGUA S.A.": {
+   "hogares": 45185,
+   "n_distritos": 3,
+   "viviendas": 54773
+  },
+  "EPS MOYOBAMBA S.A.": {
+   "hogares": 21129,
+   "n_distritos": 1,
+   "viviendas": 24973
+  },
+  "EPS MUNICIPAL MANTARO S.A.": {
+   "hogares": 59532,
+   "n_distritos": 12,
+   "viviendas": 66759
+  },
+  "EPS NOR PUNO S.A.": {
+   "hogares": 17385,
+   "n_distritos": 2,
+   "viviendas": 25305
+  },
+  "EPS RIOJA S.A.": {
+   "hogares": 9319,
+   "n_distritos": 3,
+   "viviendas": 11369
+  },
+  "EPS SEDA HUANCAYO S.A.": {
+   "hogares": 115239,
+   "n_distritos": 7,
+   "viviendas": 126429
+  },
+  "EPS SEDA HUANUCO S.A.": {
+   "hogares": 97133,
+   "n_distritos": 13,
+   "viviendas": 113598
+  },
+  "EPS SEDACAJ S.A.": {
+   "hogares": 114376,
+   "n_distritos": 6,
+   "viviendas": 127669
+  },
+  "EPS SEDACUSCO S.A.": {
+   "hogares": 205715,
+   "n_distritos": 15,
+   "viviendas": 217231
+  },
+  "EPS SEDAJULIACA S.A.": {
+   "hogares": 88529,
+   "n_distritos": 3,
+   "viviendas": 109585
+  },
+  "EPS SEDALORETO S.A.": {
+   "hogares": 113252,
+   "n_distritos": 5,
+   "viviendas": 125406
+  },
+  "EPS SEDAM HUANCAYO S.A.": {
+   "hogares": 128849,
+   "n_distritos": 8,
+   "viviendas": 144181
+  },
+  "EPS SEMAPACH S.A.": {
+   "hogares": 56446,
+   "n_distritos": 7,
+   "viviendas": 68538
+  },
+  "EPS SIERRA CENTRAL S.R.L.": {
+   "hogares": 25162,
+   "n_distritos": 5,
+   "viviendas": 29950
+  },
+  "EPS TACNA S.A.": {
+   "hogares": 92040,
+   "n_distritos": 8,
+   "viviendas": 123614
+  },
+  "EPSEL S.A.": {
+   "hogares": 269976,
+   "n_distritos": 29,
+   "viviendas": 307023
+  },
+  "EPSSMU S.A.": {
+   "hogares": 62872,
+   "n_distritos": 3,
+   "viviendas": 79629
+  },
+  "EPSSSC S.A.": {
+   "hogares": 65254,
+   "n_distritos": 8,
+   "viviendas": 77520
+  },
+  "SEDA AYACUCHO S.A.": {
+   "hogares": 78025,
+   "n_distritos": 9,
+   "viviendas": 92354
+  },
+  "SEDACHIMBOTE S.A.": {
+   "hogares": 123172,
+   "n_distritos": 5,
+   "viviendas": 149001
+  },
+  "SEDALIB S.A.": {
+   "hogares": 285408,
+   "n_distritos": 14,
+   "viviendas": 314694
+  },
+  "SEDAPAL": {
+   "hogares": 2640702,
+   "n_distritos": 52,
+   "viviendas": 2912687
+  },
+  "SEDAPAR S.A.": {
+   "hogares": 635219,
+   "n_distritos": 47,
+   "viviendas": 781429
+  },
+  "UE AGUA TUMBES": {
+   "hogares": 62141,
+   "n_distritos": 12,
+   "viviendas": 79792
+  }
+ }
+}

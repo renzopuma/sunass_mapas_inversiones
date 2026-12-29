@@ -1,0 +1,23 @@
+services:
+  db:
+    restart: always
+    ports: !override []
+
+  redis:
+    restart: always
+    ports: !override []
+
+  worker:
+    restart: always
+    environment:
+      CELERY_CONCURRENCY: ${CELERY_CONCURRENCY:-4}
+    volumes: !override
+      - app_media:/opt/app/media
+      - ./data:/opt/app/data
+    read_only: true
+
+  beat:
+    restart: always
+    volumes: !override
+      - beat_data:/var/lib/celerybeat
+    read_only: true
