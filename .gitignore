@@ -57,3 +57,8 @@ backend/water_monitor/settings_local.py
 /presentacion_proyecto_sunass*.pptx
 /presentacion_proyecto_sunass*.png
 Screenshot*.png
+
+
+
+# Personal
+/HuarzuDocs
