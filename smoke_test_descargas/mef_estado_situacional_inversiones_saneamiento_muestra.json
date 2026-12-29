@@ -1,0 +1,13 @@
+{
+  "help": "https://api.datosabiertos.mef.gob.pe/?/DatosAbiertos/v1/datastore_search",
+  "sucess": "true",
+  "records": null,
+  "next": "https://api.datosabiertos.mef.gob.pe/DatosAbiertos/v1/datastore_search?resource_id=2c20b8e2-7bd9-41ba-8239-8f8c9571935a&q=SANEAMIENTO&offset=100&limit=100",
+  "result": {
+    "records_format": "objects",
+    "resource_id": "2c20b8e2-7bd9-41ba-8239-8f8c9571935a",
+    "limit": "100",
+    "total_estimation_threshold": "null",
+    "include_total": "0"
+  }
+}
