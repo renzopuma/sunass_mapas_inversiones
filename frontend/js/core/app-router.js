@@ -7,6 +7,7 @@
 
   const VALID_VIEWS = window.APP_VIEWS || Object.freeze(['macros', 'region', 't2-n1', 't2-n1_5', 't2-n2']);
   const VALID_TABS = window.APP_EXECUTIVE_TABS || Object.freeze(['panorama', 'inversiones', 'lluvias', 'interrupciones']);
+  const VALID_TRASS_TABS = window.APP_TRASS_TABS || Object.freeze(['focos', 'reincidencia', 'scorecard', 'puente', 'gsf', 'inversion']);
   const LEGACY_VIEW_MIGRATIONS = Object.freeze({ macro: 'macros', eje: 't2-n1', 'voronoi-pc': 't2-n1_5', 't2-n2': 't2-n1_5' });
 
   function read() {
@@ -27,6 +28,8 @@
     }
 
     const executiveTab = VALID_TABS.includes(params.get('tab')) ? params.get('tab') : 'panorama';
+    const trassMode = params.get('mode') === 'trass';
+    const trassTab = VALID_TRASS_TABS.includes(params.get('trassTab')) ? params.get('trassTab') : 'focos';
     const node = (params.get('node') || params.get('t2NodeId') || '').trim();
     let t2Parent = (params.get('n1_5') || params.get('n1') || '').trim();
     let t2ParentView = params.get('n1_5')
@@ -52,8 +55,10 @@
       t2ParentView,
       t2NodeId: node,
       selectedT2Node: node,
-      executive: params.get('executive') === '1',
+      executive: !trassMode && params.get('executive') === '1',
       executiveTab,
+      trassMode,
+      trassTab,
       search: (params.get('q') || '').trim()
     };
   }
@@ -73,8 +78,13 @@
       params.set('node', activeNode);
     }
     if (state.view && state.view !== 'macros') params.set('view', state.view);
-    if (state.executive) params.set('executive', '1');
-    if (state.executive && state.executiveTab && state.executiveTab !== 'panorama') params.set('tab', state.executiveTab);
+    if (state.trassMode) {
+      params.set('mode', 'trass');
+      if (state.trassTab && state.trassTab !== 'focos') params.set('trassTab', state.trassTab);
+    } else if (state.executive) {
+      params.set('executive', '1');
+      if (state.executiveTab && state.executiveTab !== 'panorama') params.set('tab', state.executiveTab);
+    }
     if (state.search) params.set('q', state.search);
 
     const query = params.toString();

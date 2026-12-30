@@ -320,9 +320,11 @@
   // revalidated.
   const views = Object.freeze(['macros', 'region', 't2-n1', 't2-n1_5']);
   const executiveTabs = Object.freeze(['panorama', 'inversiones', 'lluvias', 'interrupciones']);
+  const trassTabs = Object.freeze(['focos', 'reincidencia', 'scorecard', 'puente', 'gsf', 'inversion']);
 
   window.APP_VIEWS = views;
   window.APP_EXECUTIVE_TABS = executiveTabs;
+  window.APP_TRASS_TABS = trassTabs;
 
   if (!window.appState) {
     window.appState = {
@@ -335,6 +337,8 @@
       selectedT2Node: '',
       executive: false,
       executiveTab: 'panorama',
+      trassMode: false,
+      trassTab: 'focos',
       execSort: 'poblacion_influencia',
       execSeedFilter: 'ALL',
       search: ''

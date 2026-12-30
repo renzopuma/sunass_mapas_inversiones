@@ -1,0 +1,813 @@
+/**
+ * Estilos del modo "Reclamos y GSF" (6 Propuestas Analíticas SUNASS: TRASS / GSF / MEF)
+ * Usa exclusivamente los tokens oficiales de frontend/css/tokens.css
+ * Version: 20261230-01
+ */
+
+/* --- Modo 3: Vista principal --- */
+.trass-view {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-5) var(--space-8);
+  background: var(--app-canvas);
+  min-height: calc(100vh - var(--header-h) - 44px);
+}
+
+.trass-view[hidden] {
+  display: none !important;
+}
+
+.trass-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.trass-heading h1 {
+  margin: 2px 0 4px;
+  font-size: clamp(1.25rem, 2.2vw, 1.65rem);
+  color: var(--ink);
+  letter-spacing: -0.02em;
+}
+
+.trass-lead {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--ink-muted);
+  max-width: 78ch;
+}
+
+.trass-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+/* --- Barra de filtros compartidos --- */
+.trass-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--radius);
+  padding: var(--space-3) var(--space-4);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: var(--space-4);
+}
+
+.trass-filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 130px;
+}
+
+.trass-filter-group--wide {
+  min-width: 210px;
+  flex: 1 1 210px;
+  max-width: 300px;
+}
+
+.trass-filter-group label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.trass-filter-group input[type="date"],
+.trass-filter-group input[type="search"],
+.trass-filter-group input[type="number"],
+.trass-filter-group select {
+  height: 36px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--app-border);
+  border-radius: var(--radius-sm);
+  background: var(--app-surface);
+  color: var(--ink);
+  font-size: 0.84rem;
+  font-family: inherit;
+}
+
+.trass-filter-group input:focus,
+.trass-filter-group select:focus {
+  outline: 2px solid var(--app-focus);
+  outline-offset: 1px;
+  border-color: var(--app-focus);
+}
+
+.trass-checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.trass-checkbox-label input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--sunass-blue-deep);
+}
+
+.trass-filter-bar .button {
+  height: 36px;
+  padding: 0 var(--space-3);
+  font-size: 0.82rem;
+}
+
+/* --- Sub-pestañas (6 propuestas) --- */
+.trass-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  border-bottom: 2px solid var(--app-border);
+  margin-bottom: var(--space-4);
+  scrollbar-width: thin;
+}
+
+.trass-tab {
+  appearance: none;
+  border: 1px solid transparent;
+  border-bottom: none;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
+}
+
+.trass-tab:hover {
+  background: var(--primary-subtle);
+  color: var(--sunass-blue-deep);
+}
+
+.trass-tab.is-active {
+  background: var(--app-surface);
+  color: var(--sunass-blue-deep);
+  border-color: var(--app-border);
+  border-bottom: 2px solid var(--app-surface);
+  margin-bottom: -2px;
+  font-weight: 700;
+  box-shadow: 0 -2px 0 var(--sunass-blue) inset;
+}
+
+.trass-tab:focus-visible {
+  outline: 2px solid var(--app-focus);
+  outline-offset: -2px;
+}
+
+/* --- Sub-pills (P5 / filtros internos) --- */
+.trass-local-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.trass-inline-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
+.trass-subpills {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--radius-pill);
+  padding: 4px;
+}
+
+.trass-subpill {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.trass-subpill:hover {
+  color: var(--sunass-blue-deep);
+  background: var(--primary-subtle);
+}
+
+.trass-subpill.is-active {
+  background: var(--sunass-blue-deep);
+  color: #FFFFFF;
+}
+
+/* --- Banner obligatorio Censo Nacional INEI 2017 --- */
+.trass-censo-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-4);
+  background: rgba(6, 110, 200, 0.08);
+  border: 1px solid rgba(6, 110, 200, 0.35);
+  border-left: 4px solid var(--sunass-blue-deep);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+
+.trass-censo-banner strong {
+  color: var(--sunass-blue-deep);
+}
+
+.trass-censo-icon {
+  font-size: 1.05rem;
+  line-height: 1.2;
+  flex-shrink: 0;
+}
+
+/* --- KPI Grid & Cards --- */
+.trass-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.trass-kpi-card {
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.trass-kpi-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--ink-muted);
+}
+
+.trass-kpi-value {
+  font-size: 1.48rem;
+  font-weight: 800;
+  color: var(--ink);
+  font-family: "JetBrains Mono", monospace;
+  line-height: 1.15;
+}
+
+.trass-kpi-sub {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  line-height: 1.35;
+}
+
+.trass-kpi-gauge-wrap {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* --- Cards & Layouts --- */
+.trass-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.trass-card {
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: var(--space-4);
+  min-width: 0;
+}
+
+.trass-grid-2 .trass-card {
+  margin-bottom: 0;
+}
+
+.trass-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.trass-card-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.trass-card-subtitle {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+.trass-card-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.trass-svg-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.trass-svg-wrap svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* --- Badges y semáforos --- */
+.trass-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+
+.trass-badge-verde {
+  background: var(--c-success-100);
+  color: var(--c-success-700);
+  border-color: rgba(46, 111, 0, 0.25);
+}
+
+.trass-badge-ambar,
+.trass-badge-media {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: #f59e0b;
+}
+
+.trass-badge-rojo,
+.trass-badge-cronico,
+.trass-badge-ciego,
+.trass-badge-vencida,
+.trass-badge-desatendida {
+  background: var(--c-danger-100);
+  color: var(--c-danger-700);
+  border-color: rgba(180, 35, 24, 0.3);
+}
+
+.trass-badge-ineficaz {
+  background: #ffedd5;
+  color: #9a3412;
+  border-color: rgba(154, 52, 18, 0.35);
+}
+
+.trass-badge-info {
+  background: var(--primary-subtle);
+  color: var(--sunass-blue-deep);
+  border-color: rgba(6, 110, 200, 0.25);
+}
+
+.trass-badge-neutral {
+  background: var(--sunass-gray-light);
+  color: var(--ink-muted);
+  border-color: var(--app-border);
+}
+
+/* --- Leyenda de gráficos SVG --- */
+.trass-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: var(--space-2);
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+}
+
+.trass-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.trass-legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.trass-legend-dot--dashed {
+  background: #fef3c7;
+  border: 2px dashed #b45309;
+}
+
+/* --- Barras horizontales apiladas --- */
+.trass-hbar-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.trass-hbar-row {
+  display: grid;
+  grid-template-columns: minmax(110px, 190px) 1fr auto;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.8rem;
+}
+
+.trass-hbar-label {
+  color: var(--ink);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.trass-hbar-track {
+  display: flex;
+  height: 18px;
+  background: var(--sunass-gray-light);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.trass-hbar-seg {
+  height: 100%;
+  transition: opacity var(--motion-fast) var(--ease-out);
+  cursor: default;
+}
+
+.trass-hbar-seg:hover {
+  opacity: 0.82;
+}
+
+.trass-hbar-val {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  min-width: 58px;
+  text-align: right;
+}
+
+/* --- Tablas y paginación --- */
+.trass-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--app-border);
+  border-radius: var(--radius-sm);
+}
+
+.trass-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+  background: var(--app-surface);
+}
+
+.trass-table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--sunass-gray-light);
+  color: var(--ink);
+  font-weight: 700;
+  text-align: left;
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--app-border);
+  white-space: nowrap;
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.trass-table thead th.num,
+.trass-table tbody td.num {
+  text-align: right;
+  font-family: "JetBrains Mono", monospace;
+}
+
+.trass-table tbody td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--sunass-gray-light);
+  color: var(--ink);
+  vertical-align: middle;
+}
+
+.trass-table tbody tr:hover {
+  background: rgba(6, 110, 200, 0.04);
+}
+
+.trass-table tbody tr.is-row-media {
+  background: rgba(254, 243, 199, 0.35);
+}
+
+.trass-table tbody tr.is-row-alert {
+  background: rgba(254, 242, 242, 0.5);
+}
+
+.trass-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  flex-wrap: wrap;
+}
+
+.trass-pager-btns {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.trass-btn-sm {
+  appearance: none;
+  border: 1px solid var(--app-border);
+  background: var(--app-surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.trass-btn-sm:hover:not(:disabled) {
+  border-color: var(--sunass-blue);
+  color: var(--sunass-blue-deep);
+  background: var(--primary-subtle);
+}
+
+.trass-btn-sm--primary {
+  background: var(--sunass-blue-deep);
+  border-color: var(--sunass-blue-deep);
+  color: #FFFFFF;
+}
+
+.trass-btn-sm--primary:hover:not(:disabled) {
+  background: var(--sunass-blue);
+  border-color: var(--sunass-blue);
+  color: #FFFFFF;
+}
+
+.trass-btn-sm:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* --- Heatmap cell --- */
+.trass-hm-cell {
+  text-align: center;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.74rem;
+  font-weight: 700;
+  border-radius: 3px;
+  min-width: 62px;
+}
+
+/* --- Timeline inside modal 360 --- */
+.trass-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-left: 3px solid var(--sunass-blue);
+  padding-left: var(--space-4);
+  margin: var(--space-3) 0;
+}
+
+.trass-timeline-item {
+  position: relative;
+  background: var(--sunass-gray-light);
+  border: 1px solid var(--app-border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 0.8rem;
+}
+
+.trass-timeline-item::before {
+  content: "";
+  position: absolute;
+  left: -23px;
+  top: 14px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--sunass-blue);
+  border: 2px solid #FFFFFF;
+}
+
+.trass-timeline-item.is-fundado::before {
+  background: var(--sunass-green);
+}
+
+.trass-timeline-item.is-duplicado::before {
+  background: var(--danger);
+}
+
+/* --- Estados de carga / error / vacío --- */
+.trass-state {
+  padding: var(--space-6);
+  text-align: center;
+  background: var(--app-surface);
+  border: 1px dashed var(--app-border);
+  border-radius: var(--radius);
+  color: var(--ink-muted);
+  font-size: 0.88rem;
+}
+
+.trass-state--error {
+  border-color: var(--danger);
+  background: var(--danger-subtle);
+  color: var(--danger);
+}
+
+/* --- Tooltip flotante --- */
+.trass-tooltip {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  max-width: 290px;
+  padding: 8px 10px;
+  background: var(--ink);
+  color: #FFFFFF;
+  font-size: 0.76rem;
+  line-height: 1.4;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-lg);
+  white-space: pre-line;
+}
+
+.trass-tooltip[hidden] {
+  display: none !important;
+}
+
+/* --- Controles TRASS en la leyenda del mapa Leaflet --- */
+.trass-map-controls {
+  margin-top: var(--space-3);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--app-border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.trass-map-controls h3 {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--sunass-blue-deep);
+}
+
+.trass-map-controls label {
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.trass-map-controls select {
+  width: 100%;
+  height: 30px;
+  font-size: 0.76rem;
+  border: 1px solid var(--app-border);
+  border-radius: 6px;
+  background: var(--app-surface);
+  color: var(--ink);
+  padding: 0 6px;
+}
+
+.trass-map-status {
+  margin: 0;
+  font-size: 0.73rem;
+  color: var(--ink-muted);
+  line-height: 1.3;
+}
+
+.trass-map-censo-note {
+  margin: 0;
+  padding: 6px 8px;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  background: rgba(6, 110, 200, 0.08);
+  border-left: 3px solid var(--sunass-blue-deep);
+  border-radius: 4px;
+  color: var(--ink);
+}
+
+.trass-map-swatches {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+.trass-map-swatch-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.trass-map-swatch-box {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  border: 1px solid rgba(15, 41, 66, 0.25);
+  flex-shrink: 0;
+}
+
+/* --- Ajustes compactos para que quepan 3 modos en header >= 1280px --- */
+.mode-switch {
+  width: auto;
+  max-width: none;
+  gap: 2px;
+}
+
+@media (max-width: 1380px) {
+  .mode-switch-btn {
+    padding-left: 9px;
+    padding-right: 9px;
+    font-size: 0.76rem;
+  }
+}
+
+@media (max-width: 980px) {
+  .trass-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .trass-view {
+    padding: var(--space-3) var(--space-3) var(--space-6);
+  }
+  .trass-filter-group,
+  .trass-filter-group--wide {
+    min-width: 100%;
+    max-width: none;
+  }
+  .trass-hbar-row {
+    grid-template-columns: 110px 1fr auto;
+    gap: 6px;
+  }
+  .trass-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 440px) {
+  .trass-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+}

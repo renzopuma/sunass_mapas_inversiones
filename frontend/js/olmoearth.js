@@ -1349,9 +1349,11 @@
   }
 
   function syncViewControls() {
-    const isExec = Boolean(window.appState.executive);
+    const isTrass = Boolean(window.appState.trassMode);
+    const isExec = Boolean(window.appState.executive) && !isTrass;
     const mapView = $('map-view');
     const execView = $('executive-view');
+    const trassView = $('trass-view');
     const execDept = $('executive-dept');
     const inputSearch = $('input-search');
     const selMacro = $('sel-macro');
@@ -1361,13 +1363,18 @@
     const drawerInputSearch = $('drawer-input-search');
     const drawerBtnModeMap = $('drawer-btn-mode-map');
     const drawerBtnExec = $('drawer-btn-executive');
+    const drawerBtnTrass = $('drawer-btn-mode-trass');
     const drawerBtnReset = $('drawer-btn-reset-scope');
     const rainFreshness = $('rainfall-freshness');
 
-    if (mapView) mapView.hidden = isExec;
+    if (mapView) mapView.hidden = isExec || isTrass;
     if (execView) execView.hidden = !isExec;
-    if (document.body) document.body.classList.toggle('is-executive', isExec);
-    if (rainFreshness) rainFreshness.hidden = Boolean(isExec);
+    if (trassView) trassView.hidden = !isTrass;
+    if (document.body) {
+      document.body.classList.toggle('is-executive', isExec);
+      document.body.classList.toggle('is-trass', isTrass);
+    }
+    if (rainFreshness) rainFreshness.hidden = Boolean(isExec || isTrass);
 
     let scopeLabel = 'Todas las regiones';
     if (window.appState.t2NodeId && (window.appState.view === 't2-n1_5' || window.appState.view === 't2-n2')) {
@@ -1430,24 +1437,33 @@
 
     const btnModeMap = $('btn-mode-map');
     const btnExec = $('btn-executive');
+    const btnTrass = $('btn-mode-trass');
     if (btnModeMap) {
-      btnModeMap.classList.toggle('is-active', !isExec);
-      btnModeMap.setAttribute('aria-pressed', !isExec ? 'true' : 'false');
+      btnModeMap.classList.toggle('is-active', !isExec && !isTrass);
+      btnModeMap.setAttribute('aria-pressed', !isExec && !isTrass ? 'true' : 'false');
     }
     if (btnExec) {
       btnExec.classList.toggle('is-active', isExec);
       btnExec.setAttribute('aria-pressed', isExec ? 'true' : 'false');
     }
+    if (btnTrass) {
+      btnTrass.classList.toggle('is-active', isTrass);
+      btnTrass.setAttribute('aria-pressed', isTrass ? 'true' : 'false');
+    }
     if (drawerBtnModeMap) {
-      drawerBtnModeMap.classList.toggle('is-active', !isExec);
-      drawerBtnModeMap.setAttribute('aria-pressed', !isExec ? 'true' : 'false');
+      drawerBtnModeMap.classList.toggle('is-active', !isExec && !isTrass);
+      drawerBtnModeMap.setAttribute('aria-pressed', !isExec && !isTrass ? 'true' : 'false');
     }
     if (drawerBtnExec) {
       drawerBtnExec.classList.toggle('is-active', isExec);
       drawerBtnExec.setAttribute('aria-pressed', isExec ? 'true' : 'false');
     }
+    if (drawerBtnTrass) {
+      drawerBtnTrass.classList.toggle('is-active', isTrass);
+      drawerBtnTrass.setAttribute('aria-pressed', isTrass ? 'true' : 'false');
+    }
 
-    if (!isExec && window.OlmoMapManager) {
+    if (!isExec && !isTrass && window.OlmoMapManager) {
       window.OlmoMapManager.invalidateSize();
     }
   }
@@ -2240,7 +2256,10 @@
       window.appState.t2NodeId = '';
       window.appState.selectedT2Node = '';
     }
-    window.appState.executive = Boolean(nextState.executive);
+    const nextTrassMode = Boolean(nextState.trassMode);
+    window.appState.trassMode = nextTrassMode;
+    window.appState.trassTab = nextState.trassTab || window.appState.trassTab || 'focos';
+    window.appState.executive = !nextTrassMode && Boolean(nextState.executive);
     window.appState.executiveTab = nextState.executiveTab || window.appState.executiveTab || 'panorama';
     if (typeof nextState.search === 'string') window.appState.search = nextState.search;
 
@@ -2265,7 +2284,11 @@
 
     const layerChanged = (window.appState.view !== prevView || window.appState.macro !== prevMacro || window.appState.department !== prevDept || window.appState.t2Parent !== prevT2Parent || window.appState.t2ParentView !== prevT2ParentView || window.appState.executive !== prevExec);
 
-    if (window.appState.executive) {
+    if (window.appState.trassMode) {
+      if (window.TrassApp && typeof window.TrassApp.render === 'function') {
+        await window.TrassApp.render(window.appState.trassTab);
+      }
+    } else if (window.appState.executive) {
       if (layerChanged || window.appState.executiveTab !== prevExecTab || window.appState.t2NodeId !== prevT2NodeId) {
         await loadExecutive(requestId);
       } else {
@@ -2463,21 +2486,35 @@
     const btnModeMap = $('btn-mode-map');
     if (btnModeMap) {
       btnModeMap.addEventListener('click', () => {
-        applyState({ ...window.appState, executive: false });
+        applyState({ ...window.appState, executive: false, trassMode: false });
       });
     }
 
     const btnExec = $('btn-executive');
     if (btnExec) {
       btnExec.addEventListener('click', () => {
-        applyState({ ...window.appState, executive: true });
+        applyState({ ...window.appState, executive: true, trassMode: false });
+      });
+    }
+
+    const btnTrass = $('btn-mode-trass');
+    if (btnTrass) {
+      btnTrass.addEventListener('click', () => {
+        applyState({ ...window.appState, executive: false, trassMode: true });
+      });
+    }
+
+    const btnTrassBackMap = $('btn-trass-back-map');
+    if (btnTrassBackMap) {
+      btnTrassBackMap.addEventListener('click', () => {
+        applyState({ ...window.appState, executive: false, trassMode: false });
       });
     }
 
     const btnBackMap = $('btn-back-map');
     if (btnBackMap) {
       btnBackMap.addEventListener('click', () => {
-        applyState({ ...window.appState, executive: false });
+        applyState({ ...window.appState, executive: false, trassMode: false });
       });
     }
 
@@ -2818,7 +2855,7 @@
     const drawerBtnModeMap = $('drawer-btn-mode-map');
     if (drawerBtnModeMap) {
       drawerBtnModeMap.addEventListener('click', () => {
-        applyState({ ...window.appState, executive: false });
+        applyState({ ...window.appState, executive: false, trassMode: false });
         toggleDrawer(false);
       });
     }
@@ -2826,7 +2863,15 @@
     const drawerBtnExec = $('drawer-btn-executive');
     if (drawerBtnExec) {
       drawerBtnExec.addEventListener('click', () => {
-        applyState({ ...window.appState, executive: true });
+        applyState({ ...window.appState, executive: true, trassMode: false });
+        toggleDrawer(false);
+      });
+    }
+
+    const drawerBtnTrass = $('drawer-btn-mode-trass');
+    if (drawerBtnTrass) {
+      drawerBtnTrass.addEventListener('click', () => {
+        applyState({ ...window.appState, executive: false, trassMode: true });
         toggleDrawer(false);
       });
     }
@@ -2864,6 +2909,10 @@
           <div class="methodology-section" style="margin-bottom:8px;">
             <h4 style="margin:0 0 4px;font-size:0.92rem;color:#6d28d9;font-weight:700;">4. Monitor Hidrometeorológico SENAMHI / NOAA CPC</h4>
             <p style="font-size:0.8rem;line-height:1.4;margin:0;">Vigilancia satelital calibrada con estaciones en tierra en ventanas móviles de 1, 7, 15 y 30 días. La severidad de eventos hidrometeorológicos se clasifica mediante percentiles climatológicos históricos y el Índice de Precipitación Estandarizado (SPI) conforme a los estándares de McKee et al. (1993).</p>
+          </div>
+          <div class="methodology-section" style="margin-top:16px;">
+            <h4 style="margin:0 0 4px;font-size:0.92rem;color:#05509B;font-weight:700;">5. Módulo Reclamos y GSF (TRASS · GSF · MEF · INEI CPV 2017)</h4>
+            <p style="font-size:0.8rem;line-height:1.4;margin:0 0 6px;">Datos extraídos en <strong>modo estrictamente solo lectura</strong> desde Oracle SISTRAM/TRASS (<code>TRM_*</code>, <code>GSF_*</code>, <code>SUP_POS_*</code>) y Datos Abiertos MEF (Ejecución Presupuestal Función 18: Saneamiento 2024–2026). <strong>Nota poblacional:</strong> los indicadores per cápita y tasas por cada 10,000 habitantes de la Propuesta 6 utilizan la <strong>población oficial del Censo Nacional INEI 2017 (CPV 2017)</strong> (1,874 distritos, 28,991,212 habitantes).</p>
           </div>
         `;
       }
