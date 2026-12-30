@@ -44,6 +44,7 @@ tests/screenshots_suite/
 !data/olmoearth/diagnostico_extra/diagnostico_eje.csv
 
 # Generated / local-only datasets (see data/README.md)
+data/inei/
 data/mapa_t2/
 data/local/
 media/
