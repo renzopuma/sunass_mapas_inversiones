@@ -5,6 +5,18 @@
  */
 
 /* --- Modo 3: Vista principal --- */
+body.is-trass .app-main {
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+body.is-trass .trass-view {
+  width: 100%;
+  flex: 0 0 auto;
+}
+
 .trass-view {
   max-width: 1440px;
   margin: 0 auto;
