@@ -26,6 +26,15 @@ x-app-environment: &app-environment
   CELERY_CONCURRENCY: ${CELERY_CONCURRENCY:-2}
   CELERY_QUEUES: ${CELERY_QUEUES:-default,ingestion,processing}
   CELERY_SYNC_SCHEDULE_ENABLED: ${CELERY_SYNC_SCHEDULE_ENABLED:-1}
+  ORACLE_ENABLED: ${ORACLE_ENABLED:-0}
+  ORACLE_HOST: ${ORACLE_HOST:-10.10.3.69}
+  ORACLE_PORT: ${ORACLE_PORT:-1521}
+  ORACLE_SERVICE: ${ORACLE_SERVICE:-}
+  ORACLE_USER: ${ORACLE_USER:-}
+  ORACLE_PASSWORD: ${ORACLE_PASSWORD:-}
+  ORACLE_FETCH_ARRAYSIZE: ${ORACLE_FETCH_ARRAYSIZE:-5000}
+  ORACLE_WINDOW_START_YEAR: ${ORACLE_WINDOW_START_YEAR:-2023}
+  MEF_GASTO_DATASET_DIR: ${MEF_GASTO_DATASET_DIR:-/opt/app/HuarzuDocs/dataset}
 
 x-app-common: &app-common
   build: *app-build
@@ -103,6 +112,7 @@ services:
     volumes:
       - app_media:/opt/app/media
       - ./data:/opt/app/data
+      - ./HuarzuDocs/dataset:/opt/app/HuarzuDocs/dataset:ro
     command:
       - celery
       - --app

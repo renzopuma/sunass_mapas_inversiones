@@ -1,0 +1,17 @@
+[package]
+name = "rust_trass"
+version = "4.1.0"
+edition = "2021"
+description = "REST, GeoJSON and CSV API crate for the 6 SUNASS TRASS/GSF/MEF analytical proposals"
+
+[dependencies]
+axum = "0.8"
+chrono = { version = "0.4", features = ["serde"] }
+csv = "1"
+serde_json = "1"
+sha2 = "0.11"
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "postgres", "chrono", "json"] }
+tokio = { version = "1", features = ["sync", "macros", "rt-multi-thread"] }
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }

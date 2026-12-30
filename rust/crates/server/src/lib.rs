@@ -100,7 +100,8 @@ pub fn build_router(state: AppState) -> Router {
         .nest("/api", api_router)
         .with_state(state);
 
-    mount_olmoearth_routes(app, pool)
+    mount_olmoearth_routes(app, pool.clone())
+        .merge(rust_trass::router(pool))
         .layer(middleware::from_fn(gzip_middleware))
         .layer(middleware::from_fn(trace_middleware))
 }

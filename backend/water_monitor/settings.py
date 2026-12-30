@@ -29,6 +29,7 @@ INSTALLED_APPS = [
     "apps.core",
     "apps.catalog",
     "apps.ingestion",
+    "apps.trass",
 ]
 
 
@@ -76,6 +77,7 @@ CELERY_QUEUES = (
 CELERY_TASK_ROUTES = {
     "apps.ingestion.tasks.*": {"queue": "ingestion"},
     "apps.catalog.tasks.*": {"queue": "processing"},
+    "apps.trass.tasks.*": {"queue": "ingestion"},
 }
 CELERY_TASK_ACKS_LATE = True
 CELERY_TASK_REJECT_ON_WORKER_LOST = True
@@ -99,6 +101,10 @@ if env_bool("CELERY_SYNC_SCHEDULE_ENABLED", True):
         "sync-geoinvierte-daily": {
             "task": "apps.ingestion.tasks.sync_geoinvierte_nacional_task",
             "schedule": crontab(minute=0, hour=2),
+        },
+        "sync-trass-oracle-daily": {
+            "task": "apps.trass.tasks.sync_trass_suite_task",
+            "schedule": crontab(minute=30, hour=2),
         },
         "sync-mef-daily": {
             "task": "apps.ingestion.tasks.sync_mef_task",
@@ -135,6 +141,18 @@ LANDSAT_STAC_ENDPOINT = os.getenv(
 )
 PLANETARY_COMPUTER_SAS_ENDPOINT = os.getenv(
     "PLANETARY_COMPUTER_SAS_ENDPOINT", "https://planetarycomputer.microsoft.com/api/sas/v1/sign"
+)
+
+ORACLE_ENABLED = env_bool("ORACLE_ENABLED", False)
+ORACLE_HOST = os.getenv("ORACLE_HOST", "10.10.3.69")
+ORACLE_PORT = int(os.getenv("ORACLE_PORT", "1521"))
+ORACLE_SERVICE = os.getenv("ORACLE_SERVICE", "")
+ORACLE_USER = os.getenv("ORACLE_USER", "")
+ORACLE_PASSWORD = os.getenv("ORACLE_PASSWORD", "")
+ORACLE_FETCH_ARRAYSIZE = int(os.getenv("ORACLE_FETCH_ARRAYSIZE", "5000"))
+ORACLE_WINDOW_START_YEAR = int(os.getenv("ORACLE_WINDOW_START_YEAR", "2023"))
+MEF_GASTO_DATASET_DIR = Path(
+    os.getenv("MEF_GASTO_DATASET_DIR", str(REPO_ROOT / "HuarzuDocs" / "dataset"))
 )
 
 LOGGING = {

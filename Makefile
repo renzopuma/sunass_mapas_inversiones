@@ -12,6 +12,7 @@ DC_RUST := $(COMPOSE) --env-file $(ENV_FILE) -f $(RUST_COMPOSE_FILE)
 
 .PHONY: help env-check config config-example config-prod config-rust \
         build up down restart logs ps migrate shell sync-mef \
+        sync-trass import-mef-gasto precompute-trass seed-trass-demo \
         rust-build rust-up rust-down rust-logs up-all down-all \
         prod-build prod-up prod-down prod-logs scale-worker \
         test-py test-rust test-js
@@ -26,6 +27,10 @@ help:
 	@printf '%s\n' '  make down-all       Detiene stack completo sin borrar volúmenes'
 	@printf '%s\n' '  make migrate        Ejecuta migraciones Django en PostGIS'
 	@printf '%s\n' '  make sync-mef       Ejecuta sincronización nacional MEF'
+	@printf '%s\n' '  make sync-trass     Ejecuta sincronización Oracle TRASS/GSF y recálculo'
+	@printf '%s\n' '  make import-mef-gasto  Importa gasto Saneamiento MEF desde HuarzuDocs/dataset'
+	@printf '%s\n' '  make precompute-trass  Recalcula focos semanales y reincidencia TRASS'
+	@printf '%s\n' '  make seed-trass-demo   Carga datos demo TRASS/GSF para pruebas locales'
 	@printf '%s\n' '  make test-py        Ejecuta pruebas Python (pytest)'
 	@printf '%s\n' '  make test-rust      Ejecuta pruebas Rust (cargo test)'
 	@printf '%s\n' '  make test-js        Ejecuta pruebas unitarias JS y sintaxis'
@@ -74,6 +79,20 @@ shell: env-check
 
 sync-mef: env-check
 	$(DC) run --rm worker python manage.py sync_inversiones_mef
+
+sync-trass: env-check
+	$(DC) run --rm worker python manage.py sync_trass_oracle
+	$(DC) run --rm worker python manage.py sync_gsf_oracle
+	$(DC) run --rm worker python manage.py precompute_trass_analytics
+
+import-mef-gasto: env-check
+	$(DC) run --rm worker python manage.py import_mef_saneamiento_distrital
+
+precompute-trass: env-check
+	$(DC) run --rm worker python manage.py precompute_trass_analytics
+
+seed-trass-demo: env-check
+	$(DC) run --rm worker python manage.py seed_trass_demo
 
 rust-build: env-check
 	$(DC_RUST) build rust-api

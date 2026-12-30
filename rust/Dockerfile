@@ -11,16 +11,18 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Cache workspace dependency compilation
 COPY rust/Cargo.toml rust/Cargo.lock* ./rust/
 COPY rust/crates/olmoearth/Cargo.toml ./rust/crates/olmoearth/
+COPY rust/crates/trass/Cargo.toml ./rust/crates/trass/
 COPY rust/crates/server/Cargo.toml ./rust/crates/server/
-RUN mkdir -p rust/crates/olmoearth/src rust/crates/server/src && \
-    touch rust/crates/olmoearth/src/lib.rs rust/crates/server/src/lib.rs && \
+RUN mkdir -p rust/crates/olmoearth/src rust/crates/trass/src rust/crates/server/src && \
+    touch rust/crates/olmoearth/src/lib.rs rust/crates/trass/src/lib.rs rust/crates/server/src/lib.rs && \
     echo "fn main() {}" > rust/crates/server/src/main.rs && \
     cargo build --release --manifest-path rust/Cargo.toml -p water-monitor-server || true
 
 # Build actual workspace binary
 COPY rust/crates/olmoearth/src ./rust/crates/olmoearth/src
+COPY rust/crates/trass/src ./rust/crates/trass/src
 COPY rust/crates/server/src ./rust/crates/server/src
-RUN touch rust/crates/olmoearth/src/lib.rs rust/crates/server/src/main.rs rust/crates/server/src/lib.rs && \
+RUN touch rust/crates/olmoearth/src/lib.rs rust/crates/trass/src/lib.rs rust/crates/server/src/main.rs rust/crates/server/src/lib.rs && \
     cargo build --release --manifest-path rust/Cargo.toml -p water-monitor-server
 
 FROM debian:bookworm-slim AS runtime

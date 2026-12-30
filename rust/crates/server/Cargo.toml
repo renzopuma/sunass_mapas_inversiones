@@ -7,6 +7,7 @@ description = "v4 Rust HTTP API & web server for Water Monitor (SUNASS / MEF)"
 [dependencies]
 axum = { version = "0.8.9", features = ["query"] }
 rust_olmoearth = { path = "../olmoearth" }
+rust_trass = { path = "../trass" }
 chrono = { version = "0.4.45", features = ["serde"] }
 csv = "1.4.0"
 dotenvy = "0.15.7"

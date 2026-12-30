@@ -1228,19 +1228,32 @@ dependencies = [
 
 [[package]]
 name = "rust_olmoearth"
-version = "0.1.0"
+version = "4.1.0"
 dependencies = [
  "axum",
  "chrono",
  "csv",
- "http",
  "regex",
- "serde",
  "serde_json",
  "sha2 0.11.1",
  "sqlx",
  "tokio",
+ "tower",
  "unicode-normalization",
+]
+
+[[package]]
+name = "rust_trass"
+version = "4.1.0"
+dependencies = [
+ "axum",
+ "chrono",
+ "csv",
+ "serde_json",
+ "sha2 0.11.1",
+ "sqlx",
+ "tokio",
+ "tower",
 ]
 
 [[package]]
@@ -1735,7 +1748,6 @@ dependencies = [
  "bytes",
  "libc",
  "mio",
- "parking_lot",
  "pin-project-lite",
  "signal-hook-registry",
  "socket2",
@@ -1955,18 +1967,17 @@ dependencies = [
 
 [[package]]
 name = "water-monitor-server"
-version = "4.0.0"
+version = "4.1.0"
 dependencies = [
  "axum",
  "chrono",
  "csv",
  "dotenvy",
  "flate2",
- "http",
- "http-body",
  "http-body-util",
  "regex",
  "rust_olmoearth",
+ "rust_trass",
  "serde",
  "serde_json",
  "sqlx",
@@ -1974,7 +1985,6 @@ dependencies = [
  "tokio",
  "tower",
  "tracing",
- "unicode-normalization",
 ]
 
 [[package]]
