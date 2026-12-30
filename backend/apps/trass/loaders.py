@@ -49,6 +49,7 @@ from apps.trass.oracle_client import (
     SQL_TRM_MOT_FAL,
     SQL_TRM_PRC,
     SQL_TRM_RESOLUCIONES,
+    SQL_TRM_RESOLUCIONES_WITH_MOT_FAL,
     SQL_TRM_TIP_ASU,
     SQL_TRM_UBI,
     SQL_TRM_UNI,
@@ -126,7 +127,20 @@ def _days_between(start: date | None, end: date | None) -> float | None:
 # ---------------------------------------------------------------------------
 
 
+def _mark_stale_running_runs(module: str, max_age_hours: int = 2) -> None:
+    """Marca corridas huérfanas en RUNNING (> max_age_hours) como ERROR/ABORTED en PG local."""
+    cutoff = timezone.now() - timedelta(hours=max_age_hours)
+    TrassSyncRun.objects.filter(
+        module=module, status="RUNNING", started_at__lt=cutoff
+    ).update(
+        status="ERROR",
+        error_message="Marcada automáticamente como interrumpida (RUNNING huérfana).",
+        finished_at=timezone.now(),
+    )
+
+
 def sync_trass_from_oracle(client: OracleReadOnlyClient, from_year: int = 2023) -> TrassSyncRun:
+    _mark_stale_running_runs("trass")
     run = TrassSyncRun.objects.create(
         module="trass", status="RUNNING", params={"from_year": from_year}
     )
@@ -419,9 +433,12 @@ def sync_trass_from_oracle(client: OracleReadOnlyClient, from_year: int = 2023) 
                     mr_objs, batch_size=2000, ignore_conflicts=True
                 )
 
-        # 4. Resoluciones
+        # 4. Resoluciones (con motivos de fallo vía TRM_RES -> TRM_PLT -> TRM_MOT_FAL cuando exista)
         mot_join = client.detect_mot_fal_join_column()
-        for _cols, rows in client.query_batches(SQL_TRM_RESOLUCIONES, {"from_year": from_year}):
+        use_mot_fal = mot_join == ("TRM_PLT", "IDE_MOT_FAL")
+        res_sql = SQL_TRM_RESOLUCIONES_WITH_MOT_FAL if use_mot_fal else SQL_TRM_RESOLUCIONES
+        known_mot = set(TrassMotivoFallo.objects.values_list("ide_mot_fal", flat=True))
+        for _cols, rows in client.query_batches(res_sql, {"from_year": from_year}):
             fetched += len(rows)
             res_objs = []
             seen_num: set[str] = set()
@@ -446,6 +463,12 @@ def sync_trass_from_oracle(client: OracleReadOnlyClient, from_year: int = 2023) 
                     dias_not_eps = _days_between(f_res, f_not)
                     if dias_res_eps is not None:
                         cumple = dias_res_eps <= PLAZO_LEGAL_EPS_DIAS
+                mot_id = int(r[11]) if (use_mot_fal and len(r) > 11 and r[11] is not None) else None
+                des_mot = (
+                    str(r[12] or "").strip()[:255]
+                    if (use_mot_fal and len(r) > 12 and r[12] is not None)
+                    else ""
+                )
                 res_objs.append(
                     TrassResolucion(
                         num_exp=num_exp,
@@ -462,6 +485,8 @@ def sync_trass_from_oracle(client: OracleReadOnlyClient, from_year: int = 2023) 
                         es_reversion=es_rev,
                         es_nulidad=es_nul,
                         es_fundado=es_fun,
+                        motivo_fallo_id=mot_id if mot_id in known_mot else None,
+                        des_mot_fal=des_mot,
                         departamento=str(r[8] or "").strip().upper()[:80],
                         sala=str(r[9] or "").strip().upper()[:80],
                         dias_tramite=float(r[10]) if r[10] is not None else None,
@@ -480,6 +505,7 @@ def sync_trass_from_oracle(client: OracleReadOnlyClient, from_year: int = 2023) 
                         "expediente_id", "anio", "mes", "trimestre", "fec_res",
                         "eps_id", "des_nom_rzn", "des_mat_rec", "materia_id",
                         "des_fal", "es_reversion", "es_nulidad", "es_fundado",
+                        "motivo_fallo_id", "des_mot_fal",
                         "departamento", "sala", "dias_tramite",
                         "dias_res_eps", "dias_not_eps", "cumple_plazo_eps",
                     ],
@@ -502,6 +528,7 @@ def sync_trass_from_oracle(client: OracleReadOnlyClient, from_year: int = 2023) 
 
 
 def sync_gsf_from_oracle(client: OracleReadOnlyClient, from_year: int = 2023) -> TrassSyncRun:
+    _mark_stale_running_runs("gsf")
     run = TrassSyncRun.objects.create(
         module="gsf", status="RUNNING", params={"from_year": from_year}
     )
@@ -592,12 +619,13 @@ def sync_gsf_from_oracle(client: OracleReadOnlyClient, from_year: int = 2023) ->
                 )
                 upserted += len(objs)
 
-        # Medidas Correctivas
+        # Medidas Correctivas (ide_prc = unidad SUNASS; ide_eps = EPS sancionada vía GSF_EXPEDIENTE_FISCALIZACION)
         for _cols, rows in client.query_batches(SQL_GSF_MC_DETALLE, {"from_year": from_year}):
             fetched += len(rows)
             objs = []
             for r in rows:
                 ide_prc = int(r[4]) if r[4] is not None else 0
+                ide_eps_sanc = int(r[16]) if (len(r) > 16 and r[16] is not None) else None
                 objs.append(
                     GsfMedidaCorrectiva(
                         source_id=str(r[0])[:100],
@@ -606,6 +634,10 @@ def sync_gsf_from_oracle(client: OracleReadOnlyClient, from_year: int = 2023) ->
                         proceso=str(r[3] or "").strip()[:80],
                         ide_prc=ide_prc,
                         eps_id=ide_prc if ide_prc in known_eps else None,
+                        ide_eps=ide_eps_sanc,
+                        eps_sancionada_id=(
+                            ide_eps_sanc if (ide_eps_sanc is not None and ide_eps_sanc in known_eps) else None
+                        ),
                         tipo_concepto=str(r[5] or "").strip()[:120],
                         codigo_concepto=str(r[6] or "").strip()[:60],
                         obs_inicial=str(r[7] or "").strip(),
@@ -627,6 +659,7 @@ def sync_gsf_from_oracle(client: OracleReadOnlyClient, from_year: int = 2023) ->
                     unique_fields=["source_id"],
                     update_fields=[
                         "ano", "numero", "proceso", "ide_prc", "eps_id",
+                        "ide_eps", "eps_sancionada_id",
                         "tipo_concepto", "codigo_concepto", "obs_inicial", "estado",
                         "plazo", "tipo_dia", "fecha_vencimiento", "plazo_amplia",
                         "fecha_max_emision_res", "ind_alerta", "ind_alerta_90",
@@ -1419,6 +1452,8 @@ def seed_demo_data(*, include_mef: bool = False, clear: bool = False) -> TrassSy
                             proceso=f"PROC-{yr}-{idx:03d}",
                             ide_prc=eps_id,
                             eps_id=eps_id,
+                            ide_eps=eps_id,
+                            eps_sancionada_id=eps_id,
                             tipo_concepto=conceptos[idx % len(conceptos)],
                             codigo_concepto=f"C{(idx % 5) + 1:02d}",
                             obs_inicial=conceptos[idx % len(conceptos)],

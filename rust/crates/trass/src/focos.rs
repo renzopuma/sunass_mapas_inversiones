@@ -220,18 +220,48 @@ pub async fn get_resumen(
     top_distritos.sort_by(|a, b| b["total"].as_i64().cmp(&a["total"].as_i64()));
     top_distritos.truncate(15);
 
-    // Radar de alertas tempranas (última semana precalculada + sparkline 12 semanas)
-    let latest_week: Option<String> = sqlx::query_scalar(
-        "SELECT MAX(semana_iso) FROM trass_trassfocosemanaldistrito",
-    )
-    .fetch_optional(&state.pool)
-    .await
-    .ok()
-    .flatten();
+    // Radar de alertas tempranas: usa la última semana ISO COMPLETA dentro del filtro `hasta`
+    // (excluye semanas en curso incompletas donde fecha_inicio_semana + 6 días > CURRENT_DATE)
+    let mut lw_qb = QueryBuilder::<Postgres>::new(
+        "SELECT semana_iso
+         FROM trass_trassfocosemanaldistrito
+         WHERE (fecha_inicio_semana + INTERVAL '6 days')::date <= CURRENT_DATE ",
+    );
+    if let Some(h) = filter.hasta {
+        lw_qb
+            .push(" AND (fecha_inicio_semana + INTERVAL '6 days')::date <= ")
+            .push_bind(h);
+    }
+    lw_qb.push(" ORDER BY fecha_inicio_semana DESC LIMIT 1");
+    let mut latest_week: Option<String> = lw_qb
+        .build_query_scalar()
+        .fetch_optional(&state.pool)
+        .await
+        .ok()
+        .flatten();
+    if latest_week.is_none() {
+        latest_week = sqlx::query_scalar(
+            "SELECT MAX(semana_iso) FROM trass_trassfocosemanaldistrito",
+        )
+        .fetch_optional(&state.pool)
+        .await
+        .ok()
+        .flatten();
+    }
 
     let mut alertas_activas: i64 = 0;
     let mut radar_alertas: Vec<Value> = Vec::new();
     if let Some(ref lw) = latest_week {
+        alertas_activas = sqlx::query_scalar(
+            "SELECT COUNT(*)::bigint
+             FROM trass_trassfocosemanaldistrito
+             WHERE semana_iso = $1 AND es_alerta = true",
+        )
+        .bind(lw)
+        .fetch_one(&state.pool)
+        .await
+        .unwrap_or(0);
+
         let alert_rows = sqlx::query(
             "SELECT f.cod_ubi, COALESCE(u.des_dst, f.cod_ubi) AS distrito,
                     COALESCE(u.des_dpt, '') AS departamento,
@@ -242,18 +272,13 @@ pub async fn get_resumen(
              LEFT JOIN (SELECT DISTINCT ON (cod_ubi) cod_ubi, des_dst, des_dpt FROM trass_trassubigeo) u
                ON u.cod_ubi = f.cod_ubi
              WHERE f.semana_iso = $1
-             ORDER BY f.z_score DESC NULLS LAST, f.expedientes DESC
+             ORDER BY f.es_alerta DESC, f.z_score DESC NULLS LAST, f.expedientes DESC
              LIMIT 20",
         )
         .bind(lw)
         .fetch_all(&state.pool)
         .await
         .unwrap_or_default();
-
-        alertas_activas = alert_rows
-            .iter()
-            .filter(|r| r.try_get::<bool, _>("es_alerta").unwrap_or(false))
-            .count() as i64;
 
         for r in alert_rows {
             let cu: String = r.try_get("cod_ubi").unwrap_or_default();
@@ -400,8 +425,8 @@ pub async fn get_mapa_geojson(
                     "code": r.try_get::<String, _>("code").unwrap_or_default(),
                     "nivel": nivel,
                     "departamento": r.try_get::<Option<String>, _>("departamento").ok().flatten(),
-                    "provincia": r.try_get::<Option<String>, _>("provincia").ok().flatten(),
-                    "distrito": r.try_get::<Option<String>, _>("distrito").ok().flatten(),
+                    "provincia": if nivel == "DEPARTMENT" { None } else { r.try_get::<Option<String>, _>("provincia").ok().flatten() },
+                    "distrito": if nivel == "DISTRICT" { r.try_get::<Option<String>, _>("distrito").ok().flatten() } else { None },
                     "total_expedientes": r.try_get::<i64, _>("total_expedientes").unwrap_or(0),
                     "suministros_unicos": r.try_get::<i64, _>("suministros_unicos").unwrap_or(0),
                     "z_score": r.try_get::<Option<f64>, _>("z_score").ok().flatten(),

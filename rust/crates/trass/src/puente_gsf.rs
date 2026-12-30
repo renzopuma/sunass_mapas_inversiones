@@ -1,6 +1,7 @@
 use crate::common::{
     db_err, geojson_response, json_error, json_response, opt_str, parse_bool_default,
-    parse_opt_i32, pct, percentile_rank, round2, API_VERSION, AppState,
+    parse_opt_date, parse_opt_i64, parse_opt_year, pct, percentile_rank, round2, API_VERSION,
+    AppState,
 };
 use axum::{
     extract::{Path, Query, State},
@@ -16,10 +17,23 @@ pub async fn get_resumen(
     headers: HeaderMap,
     Query(params): Query<HashMap<String, String>>,
 ) -> Response {
-    let anio = match parse_opt_i32(opt_str(&params, "anio"), "anio") {
+    let anio = match parse_opt_year(opt_str(&params, "anio"), "anio") {
         Ok(v) => v,
         Err(e) => return json_error(StatusCode::BAD_REQUEST, e),
     };
+    let desde = match parse_opt_date(opt_str(&params, "desde"), "desde") {
+        Ok(v) => v,
+        Err(e) => return json_error(StatusCode::BAD_REQUEST, e),
+    };
+    let hasta = match parse_opt_date(opt_str(&params, "hasta"), "hasta") {
+        Ok(v) => v,
+        Err(e) => return json_error(StatusCode::BAD_REQUEST, e),
+    };
+    let eps_id = match parse_opt_i64(opt_str(&params, "eps_id"), "eps_id") {
+        Ok(v) => v,
+        Err(e) => return json_error(StatusCode::BAD_REQUEST, e),
+    };
+    let departamento = opt_str(&params, "departamento").map(|s| s.to_uppercase());
     let tipo_prestador = opt_str(&params, "tipo_prestador").unwrap_or("eps").to_lowercase();
     let consolidar = parse_bool_default(opt_str(&params, "consolidar_sedapal"), true);
 
@@ -36,13 +50,25 @@ pub async fn get_resumen(
                    BOOL_OR(p.es_no_eps) AS es_no_eps,
                    COUNT(*)::bigint AS res_trass,
                    COUNT(*) FILTER (WHERE r.es_reversion)::bigint AS rev_trass,
-                   MAX(r.departamento) AS departamento
+                   COALESCE(MODE() WITHIN GROUP (ORDER BY NULLIF(r.departamento, '')), '') AS departamento
             FROM trass_trassresolucion r
             JOIN trass_trasseps p ON p.ide_prc = r.eps_id
             WHERE 1=1 "
     ));
     if let Some(a) = anio {
         qb.push(" AND r.anio = ").push_bind(a as i16);
+    }
+    if let Some(d) = desde {
+        qb.push(" AND r.fec_res >= ").push_bind(d);
+    }
+    if let Some(h) = hasta {
+        qb.push(" AND r.fec_res <= ").push_bind(h);
+    }
+    if let Some(eid) = eps_id {
+        qb.push(" AND r.eps_id = ").push_bind(eid);
+    }
+    if let Some(ref dpt) = departamento {
+        qb.push(" AND UPPER(r.departamento) = ").push_bind(dpt.clone());
     }
     qb.push(format!(
         " GROUP BY {key_expr}
@@ -65,6 +91,17 @@ pub async fn get_resumen(
     if let Some(a) = anio {
         qb.push(" AND s.ano = ").push_bind(a as i16);
     }
+    if let Some(d) = desde {
+        qb.push(" AND (s.fec_expediente >= ").push_bind(d)
+            .push(" OR (s.fec_expediente IS NULL AND s.ano >= ").push_bind(d.format("%Y").to_string().parse::<i16>().unwrap_or(2024)).push("))");
+    }
+    if let Some(h) = hasta {
+        qb.push(" AND (s.fec_expediente <= ").push_bind(h)
+            .push(" OR (s.fec_expediente IS NULL AND s.ano <= ").push_bind(h.format("%Y").to_string().parse::<i16>().unwrap_or(2026)).push("))");
+    }
+    if let Some(eid) = eps_id {
+        qb.push(" AND s.ide_eps = ").push_bind(eid);
+    }
     qb.push(format!(
         " GROUP BY COALESCE({key_expr}, 'PRESTADORES NO EPS')
         ), fis_agg AS (
@@ -78,6 +115,17 @@ pub async fn get_resumen(
     ));
     if let Some(a) = anio {
         qb.push(" AND f.ano = ").push_bind(a as i16);
+    }
+    if let Some(d) = desde {
+        qb.push(" AND (f.fec_inicio >= ").push_bind(d)
+            .push(" OR (f.fec_inicio IS NULL AND f.ano >= ").push_bind(d.format("%Y").to_string().parse::<i16>().unwrap_or(2024)).push("))");
+    }
+    if let Some(h) = hasta {
+        qb.push(" AND (f.fec_inicio <= ").push_bind(h)
+            .push(" OR (f.fec_inicio IS NULL AND f.ano <= ").push_bind(h.format("%Y").to_string().parse::<i16>().unwrap_or(2026)).push("))");
+    }
+    if let Some(eid) = eps_id {
+        qb.push(" AND f.ide_eps = ").push_bind(eid);
     }
     qb.push(format!(
         " GROUP BY COALESCE({key_expr}, 'PRESTADORES NO EPS')
@@ -128,6 +176,12 @@ pub async fn get_resumen(
         }
         if tipo_prestador == "no_eps" && !es_no {
             continue;
+        }
+        let dept_val: String = r.try_get("departamento").unwrap_or_default();
+        if let Some(ref dpt) = departamento {
+            if !dept_val.eq_ignore_ascii_case(dpt) {
+                continue;
+            }
         }
         let res_trass: i64 = r.try_get("res_trass").unwrap_or(0);
         let rev_trass: i64 = r.try_get("rev_trass").unwrap_or(0);
@@ -329,7 +383,15 @@ pub async fn get_mapa_geojson(
     headers: HeaderMap,
     Query(params): Query<HashMap<String, String>>,
 ) -> Response {
-    let anio = match parse_opt_i32(opt_str(&params, "anio"), "anio") {
+    let anio = match parse_opt_year(opt_str(&params, "anio"), "anio") {
+        Ok(v) => v,
+        Err(e) => return json_error(StatusCode::BAD_REQUEST, e),
+    };
+    let desde = match parse_opt_date(opt_str(&params, "desde"), "desde") {
+        Ok(v) => v,
+        Err(e) => return json_error(StatusCode::BAD_REQUEST, e),
+    };
+    let hasta = match parse_opt_date(opt_str(&params, "hasta"), "hasta") {
         Ok(v) => v,
         Err(e) => return json_error(StatusCode::BAD_REQUEST, e),
     };
@@ -344,6 +406,12 @@ pub async fn get_mapa_geojson(
     if let Some(a) = anio {
         qb.push(" AND r.anio = ").push_bind(a as i16);
     }
+    if let Some(d) = desde {
+        qb.push(" AND r.fec_res >= ").push_bind(d);
+    }
+    if let Some(h) = hasta {
+        qb.push(" AND r.fec_res <= ").push_bind(h);
+    }
     qb.push(
         " GROUP BY 1
         ), dept_gsf AS (
@@ -356,6 +424,12 @@ pub async fn get_mapa_geojson(
     );
     if let Some(a) = anio {
         qb.push(" AND s.ano = ").push_bind(a as i16);
+    }
+    if let Some(d) = desde {
+        qb.push(" AND s.fec_expediente >= ").push_bind(d);
+    }
+    if let Some(h) = hasta {
+        qb.push(" AND s.fec_expediente <= ").push_bind(h);
     }
     qb.push(
         " GROUP BY 1

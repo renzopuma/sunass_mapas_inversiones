@@ -17,6 +17,17 @@ pub const API_VERSION: &str = "20261230-trass-v1";
 pub const CACHE_TTL: Duration = Duration::from_secs(1800);
 pub const MAX_EXPORT_ROWS: i64 = 50_000;
 
+/// Metadato estándar de población distrital usada en Propuesta 6.
+/// Fuente oficial: INEI - Censo Nacional 2017 (CPV 2017), cargada vía GeoPerú/INEI
+/// en `core_territorialindicator`. El frontend debe mostrar esta nota al usuario.
+pub fn fuente_poblacion_censo_2017() -> Value {
+    json!({
+        "nombre": "INEI - Censo Nacional 2017 (CPV 2017)",
+        "anio_referencia": 2017,
+        "nota_usuario": "Los indicadores per cápita y tasas por cada 10,000 habitantes utilizan la población oficial del Censo Nacional INEI 2017 (CPV 2017)."
+    })
+}
+
 #[derive(Clone)]
 pub struct AppState {
     pub pool: PgPool,
@@ -193,6 +204,18 @@ pub fn parse_opt_i32(raw: Option<&str>, field_name: &str) -> Result<Option<i32>,
         .map_err(|_| format!("Parámetro '{field_name}' inválido: '{s}'."))
 }
 
+pub fn parse_opt_year(raw: Option<&str>, field_name: &str) -> Result<Option<i32>, String> {
+    let Some(s) = raw.map(str::trim).filter(|s| !s.is_empty()) else {
+        return Ok(None);
+    };
+    if s.eq_ignore_ascii_case("all") || s.eq_ignore_ascii_case("todos") {
+        return Ok(None);
+    }
+    s.parse::<i32>()
+        .map(Some)
+        .map_err(|_| format!("Parámetro '{field_name}' inválido: '{s}'."))
+}
+
 pub fn parse_opt_i64(raw: Option<&str>, field_name: &str) -> Result<Option<i64>, String> {
     let Some(s) = raw.map(str::trim).filter(|s| !s.is_empty()) else {
         return Ok(None);
@@ -289,10 +312,14 @@ pub fn quartiles(values: &[f64]) -> (f64, f64, f64) {
     (interp(0.25), interp(0.50), interp(0.75))
 }
 
-pub fn compute_scorecard_compuesto(rev_pct: f64, nul_pct: f64, cumpl_pct: f64) -> f64 {
-    let score = 0.50 * (100.0 - rev_pct.clamp(0.0, 100.0))
-        + 0.25 * (100.0 - nul_pct.clamp(0.0, 100.0))
-        + 0.25 * cumpl_pct.clamp(0.0, 100.0);
+pub fn compute_scorecard_compuesto(rev_pct: f64, nul_pct: f64, cumpl_pct: Option<f64>) -> f64 {
+    let rev_term = 100.0 - rev_pct.clamp(0.0, 100.0);
+    let nul_term = 100.0 - nul_pct.clamp(0.0, 100.0);
+    let score = match cumpl_pct {
+        Some(c) => 0.50 * rev_term + 0.25 * nul_term + 0.25 * c.clamp(0.0, 100.0),
+        // Si la EPS no registra fechas de 1ra instancia, renormaliza pesos sobre reversión (66.7%) y nulidad (33.3%)
+        None => (0.50 * rev_term + 0.25 * nul_term) / 0.75,
+    };
     round2(score.clamp(0.0, 100.0))
 }
 
@@ -331,4 +358,33 @@ pub fn cache_key(prefix: &str, params: &HashMap<String, String>) -> String {
         key.push('&');
     }
     key
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_parse_opt_year_accepts_all_and_digits() {
+        assert_eq!(parse_opt_year(Some("all"), "anio").unwrap(), None);
+        assert_eq!(parse_opt_year(Some("ALL"), "anio").unwrap(), None);
+        assert_eq!(parse_opt_year(Some("todos"), "anio").unwrap(), None);
+        assert_eq!(parse_opt_year(Some("2026"), "anio").unwrap(), Some(2026));
+        assert!(parse_opt_year(Some("abc"), "anio").is_err());
+    }
+
+    #[test]
+    fn test_scorecard_compuesto_renormalizes_when_plazo_missing() {
+        assert_eq!(compute_scorecard_compuesto(0.0, 0.0, Some(100.0)), 100.0);
+        assert_eq!(compute_scorecard_compuesto(0.0, 0.0, None), 100.0);
+        // 50% rev + 0% nul without plazo => (0.5*50 + 0.25*100)/0.75 = 66.67
+        assert_eq!(compute_scorecard_compuesto(50.0, 0.0, None), 66.67);
+    }
+
+    #[test]
+    fn test_fuente_poblacion_censo_2017_metadata() {
+        let meta = fuente_poblacion_censo_2017();
+        assert_eq!(meta["anio_referencia"], 2017);
+        assert!(meta["nota_usuario"].as_str().unwrap().contains("2017"));
+    }
 }

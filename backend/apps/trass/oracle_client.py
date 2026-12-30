@@ -126,7 +126,24 @@ class OracleReadOnlyClient:
                 yield columns, rows
 
     def detect_mot_fal_join_column(self) -> tuple[str, str] | None:
-        """Introspecciona ALL_TAB_COLUMNS para detectar la FK exacta hacia TRM_MOT_FAL."""
+        """Introspecciona ALL_TAB_COLUMNS (solo lectura) para detectar el enlace hacia TRM_MOT_FAL.
+
+        Verifica primero la ruta real validada en Oracle TRASS:
+        ``TRM_RES.IDE_PLT -> TRM_PLT.IDE_MOT_FAL -> TRM_MOT_FAL.IDE_MOT_FAL``.
+        """
+        sql_plt = """
+            SELECT COUNT(*)
+            FROM ALL_TAB_COLUMNS
+            WHERE OWNER = 'TRASS'
+              AND (
+                    (TABLE_NAME = 'TRM_RES' AND COLUMN_NAME = 'IDE_PLT')
+                 OR (TABLE_NAME = 'TRM_PLT' AND COLUMN_NAME IN ('IDE_PLT', 'IDE_MOT_FAL'))
+              )
+        """
+        for _cols, rows in self.query_batches(sql_plt, arraysize=10):
+            if rows and int(rows[0][0] or 0) >= 3:
+                return ("TRM_PLT", "IDE_MOT_FAL")
+
         sql = """
             SELECT TABLE_NAME, COLUMN_NAME
             FROM ALL_TAB_COLUMNS
@@ -251,6 +268,39 @@ SQL_TRM_RESOLUCIONES = """
     WHERE mv.ANIO >= :from_year
 """
 
+SQL_TRM_RESOLUCIONES_WITH_MOT_FAL = """
+    WITH last_res AS (
+        SELECT
+            e.NUM_EXP,
+            plt.IDE_MOT_FAL,
+            mf.DES_MOT_FAL,
+            ROW_NUMBER() OVER (PARTITION BY e.NUM_EXP ORDER BY r.IDE_RES DESC) AS rn
+        FROM TRASS.TRM_RES r
+        JOIN TRASS.TRM_EXP e ON e.IDE_EXP = r.IDE_EXP
+        JOIN TRASS.TRM_PLT plt ON plt.IDE_PLT = r.IDE_PLT
+        LEFT JOIN TRASS.TRM_MOT_FAL mf ON mf.IDE_MOT_FAL = plt.IDE_MOT_FAL
+        WHERE e.FEC_ING >= TO_DATE((:from_year - 2) || '-01-01', 'YYYY-MM-DD')
+          AND plt.IDE_MOT_FAL IS NOT NULL
+    )
+    SELECT
+        mv.NUM_EXP,
+        mv.ANIO,
+        mv.MES,
+        mv.FEC_RES,
+        mv.IDE_PRC,
+        mv.DES_NOM_RZN,
+        mv.DES_MAT_REC,
+        mv.DES_FAL,
+        mv.DEPARTAMENTO,
+        mv.SALA,
+        mv.DIAS,
+        lr.IDE_MOT_FAL,
+        lr.DES_MOT_FAL
+    FROM TRASS.TRM_EXP_RES_X_AJ_MV mv
+    LEFT JOIN last_res lr ON lr.NUM_EXP = mv.NUM_EXP AND lr.rn = 1
+    WHERE mv.ANIO >= :from_year
+"""
+
 SQL_GSF_SUPERVISION = """
     SELECT
         ROWIDTOCHAR(ROWID) AS SOURCE_ID,
@@ -289,24 +339,30 @@ SQL_GSF_FISCALIZACION = """
 
 SQL_GSF_MC_DETALLE = """
     SELECT
-        ROWIDTOCHAR(ROWID) AS SOURCE_ID,
-        ANO,
-        NUMERO,
-        PROCESO,
-        IDE_PRC,
-        TIPO_CONCEPTO,
-        CODIGO_CONCEPTO,
-        OBS_INICIAL,
-        ESTADO,
-        PLAZO,
-        TIPO_DIA,
-        FECHA_VENCIMIENTO,
-        PLAZO_AMPLIA,
-        FECHA_MAX_EMISION_RES,
-        IND_ALERTA,
-        IND_ALERTA_90
-    FROM TRASS.GSF_MC_DETALLE
-    WHERE ANO >= :from_year
+        ROWIDTOCHAR(m.ROWID) AS SOURCE_ID,
+        m.ANO,
+        m.NUMERO,
+        m.PROCESO,
+        m.IDE_PRC,
+        m.TIPO_CONCEPTO,
+        m.CODIGO_CONCEPTO,
+        m.OBS_INICIAL,
+        m.ESTADO,
+        m.PLAZO,
+        m.TIPO_DIA,
+        m.FECHA_VENCIMIENTO,
+        m.PLAZO_AMPLIA,
+        m.FECHA_MAX_EMISION_RES,
+        m.IND_ALERTA,
+        m.IND_ALERTA_90,
+        f.IDE_EPS AS IDE_EPS_SANCIONADA
+    FROM TRASS.GSF_MC_DETALLE m
+    LEFT JOIN TRASS.GSF_EXPEDIENTE_FISCALIZACION f
+           ON f.ANO = m.ANO
+          AND f.NUMERO = m.NUMERO
+          AND f.PROCESO = m.PROCESO
+          AND f.IDE_PRC = m.IDE_PRC
+    WHERE m.ANO >= :from_year
 """
 
 SQL_SUP_POS_CAB = """
@@ -330,7 +386,7 @@ SQL_SUP_POS_DET_AGG = """
         NVL(d.DES_EPS, 'SIN EPS') AS DES_EPS,
         COUNT(*) AS TOTAL_DET,
         SUM(CASE WHEN NVL(d.IND_PRO, '0') IN ('1', 'S', 'SI') THEN 1 ELSE 0 END) AS PROCESADOS_DET,
-        COUNT(d.NUM_EXP) AS SELECCIONADOS_DET
+        SUM(CASE WHEN NVL(d.IND_PRO, '0') IN ('1', 'S', 'SI') THEN 1 ELSE 0 END) AS SELECCIONADOS_DET
     FROM TRASS.SUP_POS_DET d
     GROUP BY d.IDE_REG, NVL(d.DES_EPS, 'SIN EPS')
 """

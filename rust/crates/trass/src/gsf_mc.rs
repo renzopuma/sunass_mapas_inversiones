@@ -1,6 +1,6 @@
 use crate::common::{
-    csv_response, db_err, json_error, json_response, opt_str, parse_opt_bool, parse_opt_i32,
-    parse_opt_i64, parse_pagination, pct, API_VERSION, AppState, MAX_EXPORT_ROWS,
+    csv_response, db_err, json_error, json_response, opt_str, parse_opt_bool, parse_opt_i64,
+    parse_opt_year, parse_pagination, pct, API_VERSION, AppState, MAX_EXPORT_ROWS,
 };
 use axum::{
     extract::{Query, State},
@@ -16,7 +16,7 @@ pub async fn get_resumen(
     headers: HeaderMap,
     Query(params): Query<HashMap<String, String>>,
 ) -> Response {
-    let anio = match parse_opt_i32(opt_str(&params, "anio"), "anio") {
+    let anio = match parse_opt_year(opt_str(&params, "anio"), "anio") {
         Ok(v) => v,
         Err(e) => return json_error(StatusCode::BAD_REQUEST, e),
     };
@@ -39,7 +39,7 @@ pub async fn get_resumen(
         mc_qb.push(" AND ano = ").push_bind(a as i16);
     }
     if let Some(e) = eps_id {
-        mc_qb.push(" AND ide_prc = ").push_bind(e);
+        mc_qb.push(" AND COALESCE(ide_eps, ide_prc) = ").push_bind(e);
     }
     let mr = match mc_qb.build().fetch_one(&state.pool).await {
         Ok(r) => r,
@@ -99,10 +99,10 @@ pub async fn get_resumen(
         .collect();
 
     let top_eps_rows = sqlx::query(
-        "SELECT COALESCE(p.des_nom_rzn, m.ide_prc::text) AS eps,
+        "SELECT COALESCE(NULLIF(ps.des_nom_rzn, ''), 'NO VINCULADA A EPS') AS eps,
                 COUNT(*)::bigint AS total
          FROM trass_gsfmedidacorrectiva m
-         LEFT JOIN trass_trasseps p ON p.ide_prc = m.eps_id
+         LEFT JOIN trass_trasseps ps ON ps.ide_prc = m.eps_sancionada_id
          WHERE m.estado IN ('EN PROCESO', 'IMPLEMENTADA PARCIAL') AND m.fecha_vencimiento < CURRENT_DATE
          GROUP BY 1 ORDER BY total DESC LIMIT 10",
     )
@@ -227,7 +227,7 @@ async fn query_mc_alertas(
     limit: i64,
     offset: i64,
 ) -> Result<(i64, Vec<sqlx::postgres::PgRow>), String> {
-    let anio = parse_opt_i32(opt_str(params, "anio"), "anio")?;
+    let anio = parse_opt_year(opt_str(params, "anio"), "anio")?;
     let eps_id = parse_opt_i64(opt_str(params, "eps_id"), "eps_id")?;
     let solo_vencidas = parse_opt_bool(opt_str(params, "solo_vencidas"));
     let solo_alerta_90 = parse_opt_bool(opt_str(params, "solo_alerta_90"));
@@ -240,7 +240,7 @@ async fn query_mc_alertas(
             qb.push(" AND m.ano = ").push_bind(a as i16);
         }
         if let Some(e) = eps_id {
-            qb.push(" AND m.ide_prc = ").push_bind(e);
+            qb.push(" AND COALESCE(m.ide_eps, m.ide_prc) = ").push_bind(e);
         }
         if let Some(ref est) = estado {
             qb.push(" AND UPPER(m.estado) = ").push_bind(est.clone());
@@ -257,7 +257,7 @@ async fn query_mc_alertas(
                 .push_bind(pat.clone())
                 .push(" OR UPPER(m.obs_inicial) LIKE ")
                 .push_bind(pat.clone())
-                .push(" OR UPPER(COALESCE(p.des_nom_rzn, '')) LIKE ")
+                .push(" OR UPPER(COALESCE(ps.des_nom_rzn, pu.des_nom_rzn, '')) LIKE ")
                 .push_bind(pat)
                 .push(")");
         }
@@ -265,7 +265,8 @@ async fn query_mc_alertas(
 
     let mut cqb = QueryBuilder::<Postgres>::new(
         "SELECT COUNT(*)::bigint FROM trass_gsfmedidacorrectiva m
-         LEFT JOIN trass_trasseps p ON p.ide_prc = m.eps_id WHERE ",
+         LEFT JOIN trass_trasseps ps ON ps.ide_prc = m.eps_sancionada_id
+         LEFT JOIN trass_trasseps pu ON pu.ide_prc = m.eps_id WHERE ",
     );
     push_filters(&mut cqb);
     let total: i64 = cqb
@@ -275,14 +276,17 @@ async fn query_mc_alertas(
         .map_err(|e| format!("DB error: {e}"))?;
 
     let mut dqb = QueryBuilder::<Postgres>::new(
-        "SELECT m.ano, m.numero, m.proceso, COALESCE(p.des_nom_rzn, m.ide_prc::text) AS eps,
+        "SELECT m.ano, m.numero, m.proceso,
+                COALESCE(NULLIF(ps.des_nom_rzn, ''), 'NO VINCULADA A EPS') AS eps,
+                COALESCE(NULLIF(pu.des_nom_rzn, ''), m.ide_prc::text) AS unidad_sunass,
                 m.tipo_concepto, m.obs_inicial, m.estado, m.plazo, m.plazo_amplia,
                 m.fecha_vencimiento::text AS fecha_vencimiento,
                 m.fecha_max_emision_res::text AS fecha_max_emision_res,
                 m.ind_alerta, m.ind_alerta_90,
                 (m.estado IN ('EN PROCESO', 'IMPLEMENTADA PARCIAL') AND m.fecha_vencimiento < CURRENT_DATE) AS vencida_abierta
          FROM trass_gsfmedidacorrectiva m
-         LEFT JOIN trass_trasseps p ON p.ide_prc = m.eps_id WHERE ",
+         LEFT JOIN trass_trasseps ps ON ps.ide_prc = m.eps_sancionada_id
+         LEFT JOIN trass_trasseps pu ON pu.ide_prc = m.eps_id WHERE ",
     );
     push_filters(&mut dqb);
     dqb.push(" ORDER BY m.ind_alerta_90 DESC, m.fecha_vencimiento ASC NULLS LAST LIMIT ")
@@ -319,6 +323,7 @@ pub async fn get_mc_alertas(
                 "numero": r.try_get::<String, _>("numero").unwrap_or_default(),
                 "proceso": r.try_get::<String, _>("proceso").unwrap_or_default(),
                 "eps": r.try_get::<String, _>("eps").unwrap_or_default(),
+                "unidad_sunass": r.try_get::<String, _>("unidad_sunass").unwrap_or_default(),
                 "tipo_concepto": r.try_get::<String, _>("tipo_concepto").unwrap_or_default(),
                 "obs_inicial": r.try_get::<String, _>("obs_inicial").unwrap_or_default(),
                 "estado": r.try_get::<String, _>("estado").unwrap_or_default(),
@@ -458,7 +463,7 @@ pub async fn get_poi_historico(
     headers: HeaderMap,
     Query(params): Query<HashMap<String, String>>,
 ) -> Response {
-    let anio = match parse_opt_i32(opt_str(&params, "anio"), "anio") {
+    let anio = match parse_opt_year(opt_str(&params, "anio"), "anio") {
         Ok(v) => v,
         Err(e) => return json_error(StatusCode::BAD_REQUEST, e),
     };

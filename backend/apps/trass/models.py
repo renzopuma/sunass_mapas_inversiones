@@ -300,6 +300,14 @@ class GsfExpedienteFiscalizacion(models.Model):
 
 
 class GsfMedidaCorrectiva(models.Model):
+    """Medida Correctiva (espejo local de GSF_MC_DETALLE).
+
+    Nota de llaves:
+      - ``ide_prc`` / ``eps``: unidad SUNASS (ODS / Subdirección) que impone o monitorea la MC.
+      - ``ide_eps`` / ``eps_sancionada``: EPS sancionada resuelta mediante cruce 1:1 con
+        ``GSF_EXPEDIENTE_FISCALIZACION.IDE_EPS`` durante el ETL de solo lectura.
+    """
+
     source_id = models.CharField(max_length=100, unique=True)
     ano = models.SmallIntegerField(db_index=True)
     numero = models.CharField(max_length=40, blank=True)
@@ -307,6 +315,14 @@ class GsfMedidaCorrectiva(models.Model):
     ide_prc = models.BigIntegerField(db_index=True)
     eps = models.ForeignKey(
         TrassEps, null=True, blank=True, on_delete=models.SET_NULL, related_name="medidas_correctivas"
+    )
+    ide_eps = models.BigIntegerField(null=True, blank=True, db_index=True)
+    eps_sancionada = models.ForeignKey(
+        TrassEps,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="medidas_correctivas_sancionadas",
     )
     tipo_concepto = models.CharField(max_length=120, blank=True)
     codigo_concepto = models.CharField(max_length=60, blank=True)
@@ -324,6 +340,7 @@ class GsfMedidaCorrectiva(models.Model):
         indexes = [
             models.Index(fields=("ano", "estado")),
             models.Index(fields=("ide_prc", "estado")),
+            models.Index(fields=("ide_eps", "estado")),
         ]
 
 

@@ -12,8 +12,14 @@ from apps.trass.mef_gasto_loader import (
     discover_mef_gasto_files,
     stream_aggregate_mef_saneamiento,
 )
-from apps.trass.oracle_client import assert_read_only_sql
+from apps.trass.oracle_client import (
+    SQL_GSF_MC_DETALLE,
+    SQL_SUP_POS_DET_AGG,
+    SQL_TRM_RESOLUCIONES_WITH_MOT_FAL,
+    assert_read_only_sql,
+)
 from apps.trass.rules import (
+    FUENTE_POBLACION_CENSO_2017,
     ExpedienteReincidenciaInput,
     analyze_suministro_reincidencia,
     classify_fallo,
@@ -45,9 +51,12 @@ class TrassRulesTests(TestCase):
     def test_classify_materia_prop6(self):
         self.assertEqual(classify_materia_prop6("FALTA DE AGUA"), "OPERACIONAL")
         self.assertEqual(classify_materia_prop6("BAJA PRESIÓN"), "OPERACIONAL")
+        self.assertEqual(classify_materia_prop6("RECLAMO OPERATIVO"), "OPERACIONAL")
         self.assertEqual(classify_materia_prop6("CONSUMO MEDIDO"), "COMERCIAL")
+        self.assertEqual(classify_materia_prop6("CONCEPTOS EMITIDOS"), "COMERCIAL")
         self.assertEqual(classify_materia_prop6("CORTE INDEBIDO"), "COMERCIAL")
         self.assertEqual(classify_materia_prop6("OTRO TRAMITE"), "OTROS")
+        self.assertEqual(FUENTE_POBLACION_CENSO_2017["anio_referencia"], 2017)
 
     def test_compute_z_score_alert(self):
         mean, std, z, alert = compute_z_score(25.0, [5, 6, 4, 5, 5, 6, 4, 5, 5, 6, 4, 5])
@@ -119,6 +128,9 @@ class OracleGuardTests(TestCase):
     def test_allows_select_and_with(self):
         self.assertTrue(assert_read_only_sql("SELECT 1 FROM DUAL").startswith("SELECT"))
         self.assertTrue(assert_read_only_sql("/* c */ WITH x AS (SELECT 1 FROM DUAL) SELECT * FROM x").startswith("WITH"))
+        self.assertTrue(assert_read_only_sql(SQL_TRM_RESOLUCIONES_WITH_MOT_FAL).startswith("WITH"))
+        self.assertTrue(assert_read_only_sql(SQL_GSF_MC_DETALLE).startswith("SELECT"))
+        self.assertTrue(assert_read_only_sql(SQL_SUP_POS_DET_AGG).startswith("SELECT"))
 
     def test_blocks_mutations_and_multi_statement(self):
         for bad in (

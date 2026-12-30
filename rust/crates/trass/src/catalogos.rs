@@ -1,5 +1,6 @@
 use crate::common::{
-    db_err, json_response, parse_bool_default, pct, API_VERSION, AppState,
+    db_err, fuente_poblacion_censo_2017, json_response, parse_bool_default, pct, API_VERSION,
+    AppState,
 };
 use axum::{
     extract::{Query, State},
@@ -20,6 +21,12 @@ pub async fn get_catalogos(
     let eps_rows = match sqlx::query(
         "SELECT ide_prc, des_nom_rzn, grupo_matriz, es_no_eps
          FROM trass_trasseps
+         WHERE des_nom_rzn <> ''
+           AND (
+                ind_eps = '1'
+             OR es_no_eps = true
+             OR ide_prc IN (SELECT DISTINCT eps_id FROM trass_trassresolucion WHERE eps_id IS NOT NULL)
+           )
          ORDER BY des_nom_rzn",
     )
     .fetch_all(&state.pool)
@@ -195,6 +202,7 @@ pub async fn get_catalogos(
         "estados_mc": estados_mc,
         "ciclos_sup_pos": ciclos_sup_pos,
         "mef_anios_disponibles": mef_anios,
+        "fuente_poblacion": fuente_poblacion_censo_2017(),
         "cobertura_ubigeo": {
             "total_expedientes": exp_total,
             "con_ubigeo": exp_ubi,

@@ -15,6 +15,17 @@ PLAZO_LEGAL_EPS_DIAS = 30.0
 POST_FUNDADO_VENTANA_DIAS = 180
 ACUMULABLE_VENTANA_DIAS = 30
 
+# Fuente oficial de población distrital usada en Propuesta 6 (per cápita y tasas por 10k hab.).
+# Se documenta aquí y en las respuestas JSON del API para mostrar la nota al usuario en frontend.
+FUENTE_POBLACION_CENSO_2017 = {
+    "nombre": "INEI - Censo Nacional 2017 (CPV 2017)",
+    "anio_referencia": 2017,
+    "nota_usuario": (
+        "Los indicadores per cápita y tasas por cada 10,000 habitantes utilizan "
+        "la población oficial del Censo Nacional INEI 2017 (CPV 2017)."
+    ),
+}
+
 
 def _strip_accents_upper(value: str | None) -> str:
     if not value:
@@ -58,6 +69,7 @@ _OPERACIONAL_KEYWORDS = (
     "ATORO",
     "REBALSE",
     "OPERACION",
+    "OPERATIVO",
     "CONTINUIDAD",
     "INFRAESTRUCT",
 )
@@ -74,6 +86,11 @@ _COMERCIAL_KEYWORDS = (
     "CONEXION",
     "COMERCIAL",
     "ATIPICO",
+    "CONCEPTOS EMITIDOS",
+    "UNIDADES DE USO",
+    "PAGO NO PROCESADO",
+    "VMA",
+    "VALORES MAXIMOS ADMISIBLES",
 )
 
 

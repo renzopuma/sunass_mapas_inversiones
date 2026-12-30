@@ -122,8 +122,8 @@ pub async fn get_resumen(
     let mut eps_qb = QueryBuilder::<Postgres>::new(format!(
         "SELECT MIN(r.eps_id)::bigint AS eps_id, {group_expr} AS eps,
                 COUNT(*)::bigint AS total,
-                COUNT(*) FILTER (WHERE r.es_fundado)::bigint AS fundados,
-                COUNT(*) FILTER (WHERE r.des_fal = 'FUNDADO EN PARTE')::bigint AS fundados_parte,
+                COUNT(*) FILTER (WHERE r.es_fundado AND UPPER(r.des_fal) NOT LIKE '%PARTE%')::bigint AS fundados,
+                COUNT(*) FILTER (WHERE UPPER(r.des_fal) LIKE '%PARTE%')::bigint AS fundados_parte,
                 COUNT(*) FILTER (WHERE r.es_nulidad)::bigint AS nulos,
                 COUNT(*) FILTER (WHERE r.des_fal = 'INFUNDADO')::bigint AS infundados,
                 COUNT(*) FILTER (WHERE r.des_fal = 'IMPROCEDENTE')::bigint AS improcedentes,
@@ -161,7 +161,7 @@ pub async fn get_resumen(
         let ep: i64 = r.try_get("eval_plazo_cnt").unwrap_or(0);
         let tasa_rev = pct(rev as f64, tot as f64);
         let tasa_nul = pct(nul as f64, tot as f64);
-        let cumpl_pct = pct(cp as f64, ep as f64);
+        let cumpl_pct: Option<f64> = if ep > 0 { Some(pct(cp as f64, ep as f64)) } else { None };
         let score = compute_scorecard_compuesto(tasa_rev, tasa_nul, cumpl_pct);
         let m_res = r.try_get::<Option<f64>, _>("med_res_eps").ok().flatten().map(round2);
         let m_not = r.try_get::<Option<f64>, _>("med_not_eps").ok().flatten().map(round2);
@@ -375,25 +375,40 @@ pub async fn get_eps_ficha(
         Err(e) => return json_error(StatusCode::BAD_REQUEST, e),
     };
 
-    let eps_name: Option<String> = sqlx::query_scalar(
-        "SELECT des_nom_rzn FROM trass_trasseps WHERE ide_prc = $1",
+    let eps_row = sqlx::query(
+        "SELECT des_nom_rzn, grupo_matriz FROM trass_trasseps WHERE ide_prc = $1",
     )
     .bind(eps_id)
     .fetch_optional(&state.pool)
     .await
     .ok()
     .flatten();
-    if eps_name.is_none() {
+    let Some(eps_row) = eps_row else {
         return json_error(StatusCode::NOT_FOUND, "EPS no encontrada.");
-    }
+    };
+    let eps_name: String = eps_row.try_get("des_nom_rzn").unwrap_or_default();
+    let grupo_matriz: String = eps_row.try_get("grupo_matriz").unwrap_or_default();
+    let consolidar_default = grupo_matriz == "SEDAPAL";
+    let consolidar = parse_bool_default(opt_str(&params, "consolidar_sedapal"), consolidar_default);
+
+    let push_eps_scope = |qb: &mut QueryBuilder<'_, Postgres>| {
+        if consolidar && !grupo_matriz.is_empty() {
+            qb.push(" r.eps_id IN (SELECT ide_prc FROM trass_trasseps WHERE grupo_matriz = ")
+                .push_bind(grupo_matriz.clone())
+                .push(") ");
+        } else {
+            qb.push(" r.eps_id = ").push_bind(eps_id);
+        }
+    };
 
     let mut mot_qb = QueryBuilder::<Postgres>::new(
         "SELECT COALESCE(NULLIF(r.des_mot_fal, ''), 'NO ESPECIFICADO') AS motivo,
                 r.des_fal AS fallo, COUNT(*)::bigint AS total
          FROM trass_trassresolucion r
-         WHERE r.eps_id = ",
+         WHERE ",
     );
-    mot_qb.push_bind(eps_id).push(" AND r.es_reversion = true ");
+    push_eps_scope(&mut mot_qb);
+    mot_qb.push(" AND r.es_reversion = true ");
     if let Some(d) = desde {
         mot_qb.push(" AND r.fec_res >= ").push_bind(d);
     }
@@ -414,9 +429,9 @@ pub async fn get_eps_ficha(
         .collect();
 
     let mut count_qb = QueryBuilder::<Postgres>::new(
-        "SELECT COUNT(*)::bigint FROM trass_trassresolucion r WHERE r.eps_id = ",
+        "SELECT COUNT(*)::bigint FROM trass_trassresolucion r WHERE ",
     );
-    count_qb.push_bind(eps_id);
+    push_eps_scope(&mut count_qb);
     if let Some(d) = desde {
         count_qb.push(" AND r.fec_res >= ").push_bind(d);
     }
@@ -428,9 +443,9 @@ pub async fn get_eps_ficha(
     let mut res_qb = QueryBuilder::<Postgres>::new(
         "SELECT r.num_exp, r.fec_res::text AS fec_res, r.des_mat_rec, r.des_fal,
                 r.des_mot_fal, r.sala, r.dias_tramite, r.dias_res_eps, r.dias_not_eps
-         FROM trass_trassresolucion r WHERE r.eps_id = ",
+         FROM trass_trassresolucion r WHERE ",
     );
-    res_qb.push_bind(eps_id);
+    push_eps_scope(&mut res_qb);
     if let Some(d) = desde {
         res_qb.push(" AND r.fec_res >= ").push_bind(d);
     }
@@ -468,7 +483,8 @@ pub async fn get_eps_ficha(
         &json!({
             "api_version": API_VERSION,
             "eps_id": eps_id,
-            "eps": eps_name.unwrap_or_default(),
+            "eps": if consolidar && !grupo_matriz.is_empty() { grupo_matriz } else { eps_name },
+            "consolidar_sedapal": consolidar,
             "top_motivos": top_motivos,
             "total_resoluciones": total,
             "limit": limit,

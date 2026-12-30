@@ -1,7 +1,7 @@
 use crate::common::{
-    classify_mef_quadrant, csv_response, db_err, geojson_response, json_error, json_response,
-    opt_str, parse_opt_i32, parse_pagination, pct, quartiles, round2, API_VERSION, AppState,
-    MAX_EXPORT_ROWS,
+    classify_mef_quadrant, csv_response, db_err, fuente_poblacion_censo_2017, geojson_response,
+    json_error, json_response, opt_str, parse_opt_i32, parse_pagination, pct, quartiles, round2,
+    API_VERSION, AppState, MAX_EXPORT_ROWS,
 };
 use axum::{
     extract::{Query, State},
@@ -105,6 +105,9 @@ struct TerritoryRow {
     cuadrante: &'static str,
 }
 
+/// Cruza inversión pública MEF (Función 18: Saneamiento) con conflictividad TRASS
+/// y población oficial del Censo Nacional INEI 2017 (`core_territorialindicator.poblacion`).
+/// Nota: los indicadores per cápita y tasas por 10,000 hab. usan población oficial CPV 2017.
 async fn load_territory_matrix(
     pool: &sqlx::PgPool,
     filter: &MefFilter,
@@ -302,6 +305,7 @@ pub async fn get_resumen(
         &json!({
             "api_version": API_VERSION,
             "available": true,
+            "fuente_poblacion": fuente_poblacion_censo_2017(),
             "filtros": {
                 "anio_desde": filter.anio_desde,
                 "anio_hasta": filter.anio_hasta,
@@ -397,6 +401,7 @@ pub async fn get_mapa_geojson(
             "type": "FeatureCollection",
             "nivel": nivel,
             "geometry_available": geometry_available,
+            "fuente_poblacion": fuente_poblacion_censo_2017(),
             "total": features.len(),
             "features": features,
             "api_version": API_VERSION
@@ -458,6 +463,7 @@ pub async fn get_evolucion(
                 COUNT(*) FILTER (WHERE mat.categoria_prop6 = 'COMERCIAL')::bigint AS comerciales
          FROM trass_trassexpediente e
          LEFT JOIN trass_trassmateriareclamo mat ON mat.ide_mat_rec = e.materia_id
+         LEFT JOIN (SELECT DISTINCT ON (cod_ubi) cod_ubi, des_dpt FROM trass_trassubigeo) u ON u.cod_ubi = e.cod_ubi
          WHERE e.ind_ent_sal = '1'
            AND e.anio_ing >= "
     ));
@@ -466,6 +472,13 @@ pub async fn get_evolucion(
         .push_bind(filter.anio_hasta);
     if let Some(u) = cod_ubi {
         rqb.push(" AND e.cod_ubi = ").push_bind(u.to_string());
+    }
+    if let Some(ref dpt) = filter.departamento {
+        rqb.push(" AND (UPPER(COALESCE(u.des_dpt, '')) = ")
+            .push_bind(dpt.clone())
+            .push(" OR LEFT(e.cod_ubi, 2) = ")
+            .push_bind(dpt.clone())
+            .push(")");
     }
     rqb.push(" GROUP BY 1 ORDER BY 1");
     let rrows = rqb.build().fetch_all(&state.pool).await.unwrap_or_default();
@@ -520,6 +533,7 @@ pub async fn get_evolucion(
         &headers,
         &json!({
             "api_version": API_VERSION,
+            "fuente_poblacion": fuente_poblacion_censo_2017(),
             "granularidad": gran,
             "cod_ubi": cod_ubi,
             "elasticidad_post_inversion": elasticidad,
@@ -590,6 +604,7 @@ pub async fn get_ranking(
         &headers,
         &json!({
             "api_version": API_VERSION,
+            "fuente_poblacion": fuente_poblacion_censo_2017(),
             "total": total,
             "limit": limit,
             "offset": offset,
