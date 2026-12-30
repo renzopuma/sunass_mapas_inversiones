@@ -441,7 +441,11 @@ pub async fn get_mapa_geojson(
                     ELSE NULL END AS geojson
         FROM dept_trass t
         LEFT JOIN dept_gsf g ON g.dept = t.dept
-        LEFT JOIN core_administrativeunit au ON au.level = 'DEPARTMENT' AND UPPER(au.name) = t.dept
+        LEFT JOIN core_administrativeunit au
+               ON au.level = 'DEPARTMENT'
+              AND TRANSLATE(UPPER(au.name), 'ÁÉÍÓÚ', 'AEIOU') =
+                  CASE WHEN t.dept LIKE '%CALLAO%' OR t.dept LIKE '%DEL CAL%' THEN 'CALLAO'
+                       ELSE TRANSLATE(t.dept, 'ÁÉÍÓÚ', 'AEIOU') END
         ORDER BY t.resoluciones DESC",
     );
     let rows = match qb.build().fetch_all(&state.pool).await {
