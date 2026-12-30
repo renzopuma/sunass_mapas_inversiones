@@ -99,6 +99,19 @@ def _as_bool_flag(val: Any) -> bool:
     return str(val).strip().upper() in {"1", "S", "SI", "TRUE", "Y"}
 
 
+def _parse_month(val: Any, fallback_date: date | None = None) -> int:
+    if val is not None:
+        s = str(val).strip()
+        head = s.split("-", 1)[0].strip()
+        if head.isdigit():
+            m = int(head)
+            if 1 <= m <= 12:
+                return m
+    if fallback_date is not None:
+        return fallback_date.month
+    return 1
+
+
 def _days_between(start: date | None, end: date | None) -> float | None:
     if not start or not end:
         return None
@@ -418,8 +431,8 @@ def sync_trass_from_oracle(client: OracleReadOnlyClient, from_year: int = 2023) 
                     continue
                 seen_num.add(num_exp)
                 anio = int(r[1])
-                mes = int(r[2]) if r[2] is not None else 1
                 fec_res = _as_date(r[3])
+                mes = _parse_month(r[2], fec_res)
                 eps_id = int(r[4]) if r[4] is not None else None
                 des_mat = str(r[6] or "").strip().upper()[:160]
                 des_fal = str(r[7] or "").strip().upper()[:100]
@@ -688,7 +701,7 @@ def sync_gsf_from_oracle(client: OracleReadOnlyClient, from_year: int = 2023) ->
             poi_objs = [
                 GsfPoiActividadHistorico(
                     ano=int(r[0]),
-                    mes=int(r[1]),
+                    mes=_parse_month(r[1]),
                     unidad_id=int(r[2]) if r[2] is not None and int(r[2]) in known_uni else None,
                     des_uni_crt=str(r[3] or "").strip().upper()[:60],
                     eps_id=int(r[4]) if r[4] is not None and int(r[4]) in known_eps else None,

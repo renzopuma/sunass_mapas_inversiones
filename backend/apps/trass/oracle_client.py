@@ -79,7 +79,13 @@ class OracleReadOnlyClient:
         if self._conn is not None:
             return self._conn
         self._validate()
+        import os
+        from pathlib import Path
         import oracledb
+
+        lib_dir = os.getenv("ORACLE_CLIENT_LIB_DIR", "/opt/oracle/instantclient")
+        if lib_dir and Path(lib_dir).exists() and oracledb.is_thin_mode():
+            oracledb.init_oracle_client(lib_dir=lib_dir)
 
         dsn = f"{self.host}:{self.port}/{self.service}"
         self._conn = oracledb.connect(user=self.user, password=self.password, dsn=dsn)
@@ -147,11 +153,16 @@ SQL_TRM_UBI = """
 SQL_TRM_PRC = """
     SELECT IDE_PRC, NUM_DOC_IDE, DES_NOM_RZN, DES_DIR_NOT, IND_EPS, IDE_UBI
     FROM TRASS.TRM_PRC
-    WHERE IND_EPS = '1'
-       OR IDE_PRC = 548021
-       OR IDE_PRC IN (
-            SELECT DISTINCT IDE_PRC FROM TRASS.TRM_EXP WHERE EXTRACT(YEAR FROM FEC_ING) >= :from_year
-       )
+    WHERE IND_EPS = '1' OR IDE_PRC = 548021
+    UNION
+    SELECT p.IDE_PRC, p.NUM_DOC_IDE, p.DES_NOM_RZN, p.DES_DIR_NOT, p.IND_EPS, p.IDE_UBI
+    FROM TRASS.TRM_PRC p
+    JOIN (
+        SELECT DISTINCT IDE_PRC
+        FROM TRASS.TRM_EXP
+        WHERE FEC_ING >= TO_DATE(:from_year || '-01-01', 'YYYY-MM-DD')
+          AND IDE_PRC IS NOT NULL
+    ) e ON e.IDE_PRC = p.IDE_PRC
 """
 
 SQL_TRM_TIP_ASU = """
@@ -175,7 +186,7 @@ SQL_TRM_MOT_FAL = """
 """
 
 SQL_TRM_UNI = """
-    SELECT IDE_UNI, DES_UNI_CRT, DES_UNI
+    SELECT IDE_UNI, DES_UNI_CRT, DES_UNI_CMP
     FROM TRASS.TRM_UNI
 """
 
@@ -210,7 +221,7 @@ SQL_TRM_EXPEDIENTES = """
     LEFT JOIN TRASS.TRM_REC r ON r.IDE_EXP = e.IDE_EXP
     WHERE e.IND_ENT_SAL = '1'
       AND e.IDE_TIP_ASU IN (1, 2, 3, 4, 5, 249)
-      AND EXTRACT(YEAR FROM e.FEC_ING) >= :from_year
+      AND e.FEC_ING >= TO_DATE(:from_year || '-01-01', 'YYYY-MM-DD')
 """
 
 SQL_TRM_MES_REC = """
@@ -220,7 +231,7 @@ SQL_TRM_MES_REC = """
     JOIN TRASS.TRM_EXP e ON e.IDE_EXP = r.IDE_EXP
     WHERE e.IND_ENT_SAL = '1'
       AND e.IDE_TIP_ASU IN (1, 2, 3, 4, 5, 249)
-      AND EXTRACT(YEAR FROM e.FEC_ING) >= :from_year
+      AND e.FEC_ING >= TO_DATE(:from_year || '-01-01', 'YYYY-MM-DD')
 """
 
 SQL_TRM_RESOLUCIONES = """

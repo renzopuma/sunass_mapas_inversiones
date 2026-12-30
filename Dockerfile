@@ -32,16 +32,28 @@ ENV PATH="/opt/venv/bin:${PATH}" \
     PYTHONPATH="/opt/app/backend" \
     WATER_MONITOR_BASE_DIR="/opt/app" \
     DJANGO_SETTINGS_MODULE=water_monitor.settings \
+    ORACLE_CLIENT_LIB_DIR="/opt/oracle/instantclient" \
+    LD_LIBRARY_PATH="/opt/oracle/instantclient" \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1
 
 RUN apt-get update \
     && apt-get install --no-install-recommends --yes \
+        ca-certificates \
+        curl \
+        libaio1 \
         libgdal32 \
         libgeos-c1v5 \
         libpq5 \
         libproj25 \
+        unzip \
+    && mkdir -p /opt/oracle \
+    && curl -fsSL "https://download.oracle.com/otn_software/linux/instantclient/1925000/instantclient-basiclite-linux.x64-19.25.0.0.0dbru.zip" -o /tmp/ic.zip \
+    && unzip -q /tmp/ic.zip -d /opt/oracle \
+    && mv /opt/oracle/instantclient_19_25 /opt/oracle/instantclient \
+    && rm -f /tmp/ic.zip \
+    && apt-get purge --yes --auto-remove curl unzip \
     && rm -rf /var/lib/apt/lists/*
 
 RUN groupadd --gid 10001 app \
